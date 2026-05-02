@@ -27,6 +27,8 @@
       "id": 1,
       "title": "第一章：出滇序章",
       "date": "永历六年 春",
+      "current_time": "1652年3月",
+      "time_limit_months": 2,
       "briefing": "李定国整兵欲出云南，孙可望仍以国主自居，朝廷在安龙仰人鼻息。你受命入幕，第一件事便是为出兵路线与粮饷筹措拿主意。",
       "objectives": [
         "保证出滇军势能在两个月内进入广西作战。",
@@ -50,6 +52,7 @@
           "id": "prepare_logistics",
           "title": "先筹粮，再缓出滇",
           "summary": "降低远征风险，但会错过一部分战机。",
+          "duration_months": 2,
           "cost": "粮草 -450，白银 -8000，士气 -2。",
           "risk": "孙可望会认为李定国出兵仍要另建后勤，敌意小幅上升；前军也会觉得锋芒被压住。",
           "consequence_preview": "提高李定国信任，并为第二章围城断援路线保留粮草空间。",
@@ -71,6 +74,7 @@
           "id": "rapid_campaign",
           "title": "趁锐立即出滇",
           "summary": "保持士气与速度，承担补给脱节风险。",
+          "duration_months": 1,
           "cost": "粮草 -900，可战兵力 -1500。",
           "risk": "山路急行会造成掉队与病损；孙可望会更快察觉李定国声望上升。",
           "consequence_preview": "短期士气和李定国信任提高，但后续围城或联郑时资源余量更紧。",
@@ -92,6 +96,7 @@
           "id": "appease_sun",
           "title": "请孙可望共同署令",
           "summary": "暂缓内斗压力，但会削弱李定国的自主空间。",
+          "duration_months": 2,
           "cost": "白银 -4000，李定国信任 -3。",
           "risk": "孙可望敌意下降，但出征节奏和军令名义会更受他牵制。",
           "consequence_preview": "提高朝廷信任、压低孙可望敌意；代价是李定国会怀疑你过度重视贵阳和安龙的脸色。",
@@ -114,12 +119,18 @@
       "id": 2,
       "title": "第二章：桂林之战",
       "date": "永历六年 夏",
+      "current_time": "1652年6月",
+      "time_limit_months": 2,
       "briefing": "孔有德据桂林，清军以城池为屏。桂林若下，两广震动；若久攻不克，李定国的出滇锋芒便会折在城下。",
       "choices": [
         {
           "id": "storm_guilin",
           "title": "集中兵力强攻桂林",
           "summary": "战果直接，伤亡较高。",
+          "duration_months": 1,
+          "cost": "可战兵力 -7600，粮草 -700。",
+          "risk": "强攻会迅速打出声势，但城下伤亡沉重，后续衡阳方向精锐余量下降。",
+          "consequence_preview": "桂林可快速光复，士气与朝廷信任上升；代价是兵力损耗较大。",
           "outcome": "明军以连营压城，数日血战后破桂林。孔有德自焚，捷报震动湖广，但伤亡沉重。",
           "effects": {
             "resources": {
@@ -137,6 +148,10 @@
           "id": "encircle_guilin",
           "title": "围城断援，诱其自乱",
           "summary": "消耗时间和粮草，换取较低伤亡。",
+          "duration_months": 2,
+          "cost": "可战兵力 -4200，粮草 -1100。",
+          "risk": "围困拖长会消耗粮草；若前期筹粮不足，此策会被迫搁置。",
+          "consequence_preview": "保存更多精锐并获得 elite_preserved，为衡阳袭粮道路线创造条件。",
           "requires": {
             "min": {
               "logistics.grain_tons": 3600
@@ -166,6 +181,10 @@
           "id": "split_to_appease",
           "title": "分兵应付孙可望调令",
           "summary": "政治压力下降，但战役胜算受损。",
+          "duration_months": 2,
+          "cost": "可战兵力 -9000，粮草 -650，李定国信任 -4。",
+          "risk": "分兵会削弱桂林攻势，也会让军中更早看清孙李裂痕。",
+          "consequence_preview": "孙可望敌意下降，但桂林战役代价更高，后续主力韧性变差。",
           "outcome": "一部被调离前线，桂林仍下，军中却都看出孙李之间裂痕已深。",
           "effects": {
             "resources": {
@@ -185,12 +204,18 @@
       "id": 3,
       "title": "第三章：衡阳之战",
       "date": "永历六年 冬",
+      "current_time": "1652年11月",
+      "time_limit_months": 1,
       "briefing": "尼堪率八旗精锐南下，清廷意在一举压碎李定国连胜之势。衡州一线，山川、严冬、士气与粮秣都将变成战场的一部分。",
       "choices": [
         {
           "id": "ambush_nikan",
           "title": "诱敌深入，设伏衡阳",
           "summary": "尊重史实战机，以战术优势抵消清军强势。",
+          "duration_months": 1,
+          "cost": "可战兵力 -6800，粮草 -800。",
+          "risk": "若伏击不够果断，清军八旗精锐可能反扑；胜利也会进一步刺激孙可望猜忌。",
+          "consequence_preview": "尼堪战死，士气、朝廷信任和李定国信任显著上升。",
           "outcome": "李定国纳你设伏之议。清军骄进，尼堪中伏战死，明军再蹶名王，天下震动。",
           "effects": {
             "resources": {
@@ -209,6 +234,10 @@
           "id": "avoid_decisive_battle",
           "title": "避其锋芒，保存主力",
           "summary": "降低战败风险，但会放弃历史高光机会。",
+          "duration_months": 2,
+          "cost": "可战兵力 -2300，士气 -8。",
+          "risk": "保存主力但放弃两蹶名王的窗口，湖广民心和朝廷声望都会回落。",
+          "consequence_preview": "兵力损失较低，但尼堪存活，历史偏离度大幅上升。",
           "outcome": "主力退守，尼堪未能被歼。军队保存下来，可湖广民心与朝廷声望都失去了一次难得高峰。",
           "effects": {
             "resources": {
@@ -227,6 +256,10 @@
           "id": "counter_supply",
           "title": "先袭清军粮道，再寻决战",
           "summary": "更复杂的作战，需要前期保存精锐。",
+          "duration_months": 2,
+          "cost": "可战兵力 -4200，粮草 -650。",
+          "risk": "需要桂林阶段保存精锐；若没有 elite_preserved，轻兵袭粮道无法组织。",
+          "consequence_preview": "清军转运受挫，衡阳伏击伤亡更轻，并获得 qing_supply_disrupted。",
           "requires": {
             "flags": ["elite_preserved"]
           },
@@ -250,12 +283,18 @@
       "id": 4,
       "title": "第四章：战略窗口",
       "date": "永历七年",
+      "current_time": "1653年3月",
+      "time_limit_months": 6,
       "briefing": "两蹶名王后，清军短暂震动，南明内部却没有因此自动合拢。下一步是北上、东联，还是回头处理孙可望？",
       "choices": [
         {
           "id": "contact_zheng",
           "title": "重金开海路，联络郑成功",
           "summary": "见效慢，但可能打开东西会师的可能。",
+          "duration_months": 4,
+          "cost": "白银 -22000，粮草 -300。",
+          "risk": "使者往返福建沿海耗时长，郑氏有自身战略，不会无条件西进。",
+          "consequence_preview": "郑氏协作大幅上升并获得 li_zheng_channel，是局部改写结局的关键条件。",
           "requires": {
             "min": {
               "logistics.silver_taels": 70000
@@ -278,6 +317,10 @@
           "id": "north_push",
           "title": "乘胜北推湖广",
           "summary": "扩大胜利，但后勤线承压。",
+          "duration_months": 3,
+          "cost": "可战兵力 -5200，粮草 -1200。",
+          "risk": "补给线被拉长，清军若调整完成，前锋容易陷入孤军深入。",
+          "consequence_preview": "朝廷信任上升，湖广压力扩大，但孙可望敌意继续增加。",
           "outcome": "前锋再进，州县响应者渐多，粮道却被拉成细线。每一场胜利都更像向深水处多走一步。",
           "effects": {
             "resources": {
@@ -295,6 +338,10 @@
           "id": "contain_sun",
           "title": "回身经营朝廷，压低孙可望掣肘",
           "summary": "牺牲外线扩张，换内部稳定。",
+          "duration_months": 5,
+          "cost": "白银 -12000，士气 -2。",
+          "risk": "外线扩张停顿，清军会获得重整时间；军中急进派会不满。",
+          "consequence_preview": "朝廷信任与李定国信任上升，孙可望敌意显著下降，获得 sun_contained。",
           "outcome": "你转入安龙与贵阳之间奔走，争取朝臣与诸将。孙可望未被消灭，但公开翻脸的成本变高了。",
           "effects": {
             "resources": {
@@ -314,12 +361,18 @@
       "id": 5,
       "title": "第五章：内讧危机",
       "date": "永历八年至九年",
+      "current_time": "1654年春",
+      "time_limit_months": 12,
       "briefing": "外战胜利没有修复内部裂缝。孙可望的猜忌、朝廷的怯懦、诸将的观望，正在把南明最后的战略窗口一寸寸合上。",
       "choices": [
         {
           "id": "mediate_factions",
           "title": "以永历诏命调停孙李",
           "summary": "保守方案，依赖朝廷合法性。",
+          "duration_months": 6,
+          "cost": "朝廷信任 -4，李定国信任 -2。",
+          "risk": "诏命可以缓冲兵戎，但无法根治孙李裂痕，也会消耗皇权威信。",
+          "consequence_preview": "孙可望敌意下降，内战延后，获得 civil_war_delayed。",
           "outcome": "诏命颁下，双方暂缓兵戎。裂痕仍在，却为前线多争取了一段时间。",
           "effects": {
             "resources": {
@@ -336,6 +389,10 @@
           "id": "side_with_li",
           "title": "明确站到李定国一边",
           "summary": "巩固军事主心骨，冒内战风险。",
+          "duration_months": 3,
+          "cost": "可战兵力 -1800，孙可望敌意 +16。",
+          "risk": "军事主心骨更稳，但等于公开选边，内战风险迅速上升。",
+          "consequence_preview": "李定国信任与士气上升，获得 li_backed；若孙可望敌意过高，结局会被拖累。",
           "outcome": "你将筹码押在李定国身上。军心更定，孙可望也终于确认你不可收买。",
           "effects": {
             "resources": {
@@ -352,6 +409,10 @@
           "id": "build_western_base",
           "title": "退一步经营云贵根据地",
           "summary": "承认北线难久持，争取长期存续。",
+          "duration_months": 9,
+          "cost": "白银 -15000，士气 -3。",
+          "risk": "承认北线难久持会削弱进取声势，但能让败局来得更慢。",
+          "consequence_preview": "粮草回升、李定国信任上升、孙可望敌意下降，获得 western_base。",
           "outcome": "你劝李定国留下余力经营云贵。此举不够壮烈，却让败局来得更慢、更钝。",
           "effects": {
             "resources": {

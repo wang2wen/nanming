@@ -6,6 +6,8 @@ const state = {
   decisions: [],
   divergenceScore: 0,
   finished: false,
+  selectedChoiceIndex: 0,
+  lastReport: null,
 };
 
 const ids = {
@@ -21,6 +23,11 @@ const ids = {
   choices: document.getElementById("choice-grid"),
   resultBox: document.getElementById("result-box"),
   resultText: document.getElementById("result-text"),
+  currentTime: document.getElementById("current-time"),
+  durationHint: document.getElementById("duration-hint"),
+  advance: document.getElementById("advance-btn"),
+  save: document.getElementById("save-btn"),
+  load: document.getElementById("load-btn"),
   restart: document.getElementById("restart-btn"),
   meters: {
     li: document.getElementById("m-li"),
@@ -37,7 +44,7 @@ const ids = {
 };
 
 async function init() {
-  const response = await fetch("../nanming/data/nanming/scenario.json");
+  const response = await fetch("../nanming/data/nanming/scenario.json", { cache: "no-store" });
   state.scenario = await response.json();
   resetGame();
 }
@@ -49,6 +56,8 @@ function resetGame() {
   state.decisions = [];
   state.divergenceScore = state.scenario.initial_state.divergence_score || 0;
   state.finished = false;
+  state.selectedChoiceIndex = 0;
+  state.lastReport = null;
   ids.resultBox.hidden = true;
   render();
 }
@@ -63,9 +72,11 @@ function render() {
     return;
   }
 
+  state.selectedChoiceIndex = Math.min(state.selectedChoiceIndex, chapter.choices.length - 1);
   ids.chapterDate.textContent = chapter.date;
   ids.chapterTitle.textContent = chapter.title;
   ids.chapterId.textContent = `第 ${chapter.id} 章`;
+  ids.currentTime.textContent = chapter.current_time || chapter.date;
   ids.briefing.textContent = chapter.briefing;
   ids.groups.innerHTML = "";
 
@@ -78,6 +89,8 @@ function render() {
   chapter.choices.forEach((choice, index) => {
     ids.choices.appendChild(choiceCard(choice, index));
   });
+  renderCommandState();
+  renderReport();
 }
 
 function currentChapter() {
@@ -123,20 +136,21 @@ function addGroup(title, items) {
 
 function choiceCard(choice, index) {
   const button = document.createElement("button");
-  button.className = `choice-card${index === 0 ? " selected" : ""}`;
+  button.className = `choice-card${index === state.selectedChoiceIndex ? " selected" : ""}`;
   button.type = "button";
   button.innerHTML = `
     <h3>${index + 1}. ${escapeHtml(choice.title)}</h3>
     <p class="summary">${escapeHtml(choice.summary)}</p>
     <dl>
+      ${detail("耗时", durationLabel(choice))}
       ${detail("代价", choice.cost)}
       ${detail("风险", choice.risk)}
       ${detail("预期", choice.consequence_preview)}
-      ${detail("参照", choice.historical_note)}
     </dl>
-    <span class="commit">采纳此策</span>
+    <span class="commit">${index === state.selectedChoiceIndex ? "待执行" : "选定此策"}</span>
+    ${index === state.selectedChoiceIndex ? '<small class="selection-help">已选定，请点击右下角执行</small>' : ""}
   `;
-  button.addEventListener("click", () => submitChoice(choice));
+  button.addEventListener("click", () => selectChoice(index));
   return button;
 }
 
@@ -145,18 +159,45 @@ function detail(label, value) {
   return `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`;
 }
 
+function selectChoice(index) {
+  state.selectedChoiceIndex = index;
+  render();
+}
+
+function renderCommandState() {
+  const chapter = currentChapter();
+  if (!chapter || state.finished) {
+    ids.durationHint.textContent = "战局已结";
+    ids.advance.textContent = "战局终了";
+    ids.advance.disabled = true;
+    return;
+  }
+  const choice = chapter.choices[state.selectedChoiceIndex];
+  ids.durationHint.textContent = `预计耗时 ${durationLabel(choice)} / 本章窗口 ${chapter.time_limit_months || "?"} 个月`;
+  ids.advance.textContent = `执行：${choice.title}`;
+  ids.advance.disabled = false;
+}
+
+function submitSelectedChoice() {
+  const chapter = currentChapter();
+  if (!chapter) return;
+  submitChoice(chapter.choices[state.selectedChoiceIndex]);
+}
+
 function submitChoice(choice) {
   if (state.finished) return;
   const chapter = currentChapter();
   const blocked = blockedReason(choice);
+  const before = structuredClone(state.resources);
   if (blocked) {
     applyDeltas(choice.blocked_penalty?.resources || { "political.li_dingguo_trust": -2 });
-    state.decisions.push({
+    const record = {
       chapter_id: chapter.id,
       choice_id: choice.id,
       outcome: `方案被搁置：${blocked}`,
-    });
-    ids.resultText.textContent = `方案被搁置：${blocked}`;
+    };
+    state.decisions.push(record);
+    state.lastReport = buildReport(chapter, choice, record.outcome, before, true);
   } else {
     const effects = choice.effects || {};
     applyDeltas(effects.resources || {});
@@ -164,17 +205,85 @@ function submitChoice(choice) {
     (effects.flags || []).forEach((flag) => {
       if (!state.flags.includes(flag)) state.flags.push(flag);
     });
-    state.decisions.push({
+    const record = {
       chapter_id: chapter.id,
       choice_id: choice.id,
       outcome: choice.outcome,
-    });
-    ids.resultText.textContent = choice.outcome || "局势继续推进。";
+    };
+    state.decisions.push(record);
+    state.lastReport = buildReport(chapter, choice, record.outcome || "局势继续推进。", before, false);
   }
 
+  state.selectedChoiceIndex = 0;
   ids.resultBox.hidden = false;
   state.chapterIndex += 1;
   render();
+}
+
+function buildReport(chapter, choice, outcome, before, blocked) {
+  return {
+    title: `${chapter.title} / ${choice.title}`,
+    outcome,
+    blocked,
+    timeSpent: durationLabel(choice),
+    fromTime: chapter.current_time || chapter.date,
+    toTime: nextChapterTime(),
+    changes: resourceChanges(before, state.resources),
+    divergence: state.divergenceScore,
+    flags: [...state.flags],
+  };
+}
+
+function resourceChanges(before, after) {
+  const labels = {
+    "military.combat_ready": "可战兵力",
+    "military.morale": "士气",
+    "logistics.grain_tons": "粮草",
+    "logistics.silver_taels": "白银",
+    "political.court_trust": "朝廷信任",
+    "political.li_dingguo_trust": "李定国信任",
+    "political.sun_kewang_hostility": "孙可望敌意",
+    "political.zheng_chenggong_cooperation": "郑氏协作",
+  };
+  return Object.entries(labels)
+    .map(([path, label]) => {
+      const delta = getPath(after, path) - getPath(before, path);
+      return { label, delta };
+    })
+    .filter((item) => item.delta !== 0);
+}
+
+function renderReport() {
+  if (!state.lastReport) {
+    ids.resultBox.hidden = true;
+    return;
+  }
+  ids.resultBox.hidden = false;
+  const changeText = state.lastReport.changes.length
+    ? `<ul class="delta-list">${state.lastReport.changes
+        .map((item) => `<li><span>${escapeHtml(item.label)}</span><b class="${item.delta > 0 ? "up" : "down"}">${formatDelta(item.delta)}</b></li>`)
+        .join("")}</ul>`
+    : `<p class="muted-report">没有直接资源变化。</p>`;
+  ids.resultText.innerHTML = `
+    <strong>${escapeHtml(state.lastReport.title)}</strong>
+    <em>时间推进：${escapeHtml(state.lastReport.fromTime)} → ${escapeHtml(state.lastReport.toTime)}（耗时 ${escapeHtml(state.lastReport.timeSpent)}）</em>
+    <span>${escapeHtml(state.lastReport.outcome)}</span>
+    ${changeText}
+    <em>历史偏离度：${state.lastReport.divergence}</em>
+  `;
+}
+
+function durationLabel(choice) {
+  const months = choice.duration_months || 1;
+  if (months < 1) return "数日";
+  if (months === 1) return "1 个月";
+  return `${months} 个月`;
+}
+
+function nextChapterTime() {
+  const next = state.scenario.chapters[state.chapterIndex + 1];
+  if (!next) return "结局";
+  return next.current_time || next.date;
 }
 
 function blockedReason(choice) {
@@ -218,6 +327,7 @@ function renderEnding() {
   ids.chapterDate.textContent = "结局";
   ids.chapterTitle.textContent = ending.name;
   ids.chapterId.textContent = "终章";
+  ids.currentTime.textContent = "结局";
   ids.briefing.textContent = ending.text;
   ids.groups.innerHTML = "";
   addGroup("战局统计", [
@@ -227,6 +337,45 @@ function renderEnding() {
     `粮草余量：${state.resources.logistics.grain_tons}`,
   ]);
   ids.choices.innerHTML = "";
+  renderCommandState();
+  renderReport();
+}
+
+function saveGame() {
+  localStorage.setItem(
+    "nanming-web-save",
+    JSON.stringify({
+      chapterIndex: state.chapterIndex,
+      resources: state.resources,
+      flags: state.flags,
+      decisions: state.decisions,
+      divergenceScore: state.divergenceScore,
+      finished: state.finished,
+      selectedChoiceIndex: state.selectedChoiceIndex,
+      lastReport: state.lastReport,
+    })
+  );
+  ids.resultBox.hidden = false;
+  ids.resultText.innerHTML = "<strong>存档</strong><span>已写入浏览器本地存档。</span>";
+}
+
+function loadGame() {
+  const raw = localStorage.getItem("nanming-web-save");
+  if (!raw) {
+    ids.resultBox.hidden = false;
+    ids.resultText.innerHTML = "<strong>读档</strong><span>尚未发现浏览器本地存档。</span>";
+    return;
+  }
+  const save = JSON.parse(raw);
+  state.chapterIndex = save.chapterIndex;
+  state.resources = save.resources;
+  state.flags = save.flags;
+  state.decisions = save.decisions;
+  state.divergenceScore = save.divergenceScore;
+  state.finished = save.finished;
+  state.selectedChoiceIndex = save.selectedChoiceIndex || 0;
+  state.lastReport = save.lastReport || null;
+  render();
 }
 
 function evaluateEnding() {
@@ -265,6 +414,13 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
+function formatDelta(value) {
+  return value > 0 ? `+${value}` : `${value}`;
+}
+
+ids.advance.addEventListener("click", submitSelectedChoice);
+ids.save.addEventListener("click", saveGame);
+ids.load.addEventListener("click", loadGame);
 ids.restart.addEventListener("click", resetGame);
 init().catch((error) => {
   ids.briefing.textContent = `界面加载失败：${error.message}`;

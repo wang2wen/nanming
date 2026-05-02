@@ -11,9 +11,10 @@
       <header class="topbar">
         <div class="brand">
           <div class="seal">明</div>
+          <button class="hud-chip" type="button">势力总览</button>
           <div>
             <h1>南明残局</h1>
-            <p>历史约束型动态叙事策略游戏</p>
+            <p>参军幕府 · 历史推演</p>
           </div>
         </div>
         <div class="chapter-meta">
@@ -26,6 +27,11 @@
           <div><span>白银</span><strong id="res-silver">120000</strong></div>
           <div><span>士气</span><strong id="res-morale">72</strong></div>
         </div>
+        <nav class="top-actions" aria-label="系统功能">
+          <button type="button">舆图</button>
+          <button type="button">设定</button>
+          <button type="button">?</button>
+        </nav>
       </header>
 
       <section class="main-grid">
@@ -110,7 +116,7 @@
           </article>
           <section class="result-box" id="result-box" hidden>
             <h3>判定</h3>
-            <p id="result-text"></p>
+            <div id="result-text"></div>
           </section>
         </section>
 
@@ -153,14 +159,25 @@
         </aside>
       </section>
 
-      <section class="choice-dock" aria-label="策略选择">
-        <div class="dock-title">
-          <span>策略决断</span>
-          <button id="restart-btn" type="button">重开</button>
-        </div>
-        <div class="choice-grid" id="choice-grid"></div>
+      <section class="bottom-grid">
+        <section class="choice-dock" aria-label="策略选择">
+          <div class="choice-grid" id="choice-grid"></div>
+        </section>
+        <aside class="command-panel" aria-label="时间与系统">
+          <div class="time-box">
+            <span>当前时间</span>
+            <strong id="current-time">1652年3月</strong>
+            <small id="duration-hint">预计耗时 2 个月</small>
+          </div>
+          <button class="advance-btn" id="advance-btn" type="button">推进时间</button>
+          <div class="utility-grid">
+            <button id="save-btn" type="button">存档</button>
+            <button id="load-btn" type="button">读档</button>
+            <button id="restart-btn" type="button">重开</button>
+          </div>
+        </aside>
       </section>
     </main>
-    <script src="./app.js"></script>
+    <script src="./app.js?v=20260502-time-ui"></script>
   </body>
 </html>
