@@ -1,0 +1,356 @@
+{
+  "title": "南明残局",
+  "description": "AI增强前的离线规则原型：永历六年出滇至孙李内讧。",
+  "initial_state": {
+    "divergence_score": 0,
+    "flags": [],
+    "resources": {
+      "military": {
+        "total_troops": 85000,
+        "combat_ready": 62000,
+        "morale": 72
+      },
+      "logistics": {
+        "grain_tons": 4500,
+        "silver_taels": 120000
+      },
+      "political": {
+        "court_trust": 55,
+        "li_dingguo_trust": 78,
+        "sun_kewang_hostility": 65,
+        "zheng_chenggong_cooperation": 20
+      }
+    }
+  },
+  "chapters": [
+    {
+      "id": 1,
+      "title": "第一章：出滇序章",
+      "date": "永历六年 春",
+      "briefing": "李定国整兵欲出云南，孙可望仍以国主自居，朝廷在安龙仰人鼻息。你受命入幕，第一件事便是为出兵路线与粮饷筹措拿主意。",
+      "choices": [
+        {
+          "id": "prepare_logistics",
+          "title": "先筹粮，再缓出滇",
+          "summary": "降低远征风险，但会错过一部分战机。",
+          "outcome": "你建议先稳住粮道。李定国认可此议，军中怨急者虽有不满，后队辎重终于接上。",
+          "effects": {
+            "resources": {
+              "logistics.grain_tons": -450,
+              "logistics.silver_taels": -8000,
+              "military.morale": -2,
+              "political.li_dingguo_trust": 5,
+              "political.sun_kewang_hostility": 4
+            },
+            "flags": ["logistics_prepared"],
+            "divergence": 2
+          }
+        },
+        {
+          "id": "rapid_campaign",
+          "title": "趁锐立即出滇",
+          "summary": "保持士气与速度，承担补给脱节风险。",
+          "outcome": "前军疾进，士气如火。只是山路漫长，掉队与病损开始出现，粮队被迫在后追赶。",
+          "effects": {
+            "resources": {
+              "logistics.grain_tons": -900,
+              "military.combat_ready": -1500,
+              "military.morale": 5,
+              "political.li_dingguo_trust": 6,
+              "political.sun_kewang_hostility": 8
+            },
+            "flags": ["rapid_campaign"],
+            "divergence": 4
+          }
+        },
+        {
+          "id": "appease_sun",
+          "title": "请孙可望共同署令",
+          "summary": "暂缓内斗压力，但会削弱李定国的自主空间。",
+          "outcome": "文书送往贵阳，孙可望敌意略减，朝廷也乐见表面和气。李定国却明白，这份和气要用战机偿付。",
+          "effects": {
+            "resources": {
+              "logistics.silver_taels": -4000,
+              "political.court_trust": 8,
+              "political.li_dingguo_trust": -3,
+              "political.sun_kewang_hostility": -10
+            },
+            "flags": ["sun_appeased"],
+            "divergence": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "第二章：桂林之战",
+      "date": "永历六年 夏",
+      "briefing": "孔有德据桂林，清军以城池为屏。桂林若下，两广震动；若久攻不克，李定国的出滇锋芒便会折在城下。",
+      "choices": [
+        {
+          "id": "storm_guilin",
+          "title": "集中兵力强攻桂林",
+          "summary": "战果直接，伤亡较高。",
+          "outcome": "明军以连营压城，数日血战后破桂林。孔有德自焚，捷报震动湖广，但伤亡沉重。",
+          "effects": {
+            "resources": {
+              "military.combat_ready": -7600,
+              "military.morale": 8,
+              "logistics.grain_tons": -700,
+              "political.li_dingguo_trust": 5,
+              "political.court_trust": 10
+            },
+            "flags": ["guilin_taken"],
+            "divergence": 1
+          }
+        },
+        {
+          "id": "encircle_guilin",
+          "title": "围城断援，诱其自乱",
+          "summary": "消耗时间和粮草，换取较低伤亡。",
+          "requires": {
+            "min": {
+              "logistics.grain_tons": 3600
+            }
+          },
+          "blocked_penalty": {
+            "resources": {
+              "logistics.grain_tons": -300,
+              "military.morale": -4,
+              "political.li_dingguo_trust": -2
+            }
+          },
+          "outcome": "你力主围困，桂林援路被截。城中火起，孔有德败亡，明军保存了更多精兵。",
+          "effects": {
+            "resources": {
+              "military.combat_ready": -4200,
+              "military.morale": 6,
+              "logistics.grain_tons": -1100,
+              "political.li_dingguo_trust": 8,
+              "political.court_trust": 8
+            },
+            "flags": ["guilin_taken", "elite_preserved"],
+            "divergence": 4
+          }
+        },
+        {
+          "id": "split_to_appease",
+          "title": "分兵应付孙可望调令",
+          "summary": "政治压力下降，但战役胜算受损。",
+          "outcome": "一部被调离前线，桂林仍下，军中却都看出孙李之间裂痕已深。",
+          "effects": {
+            "resources": {
+              "military.combat_ready": -9000,
+              "military.morale": 1,
+              "logistics.grain_tons": -650,
+              "political.sun_kewang_hostility": -8,
+              "political.li_dingguo_trust": -4
+            },
+            "flags": ["guilin_taken", "command_split"],
+            "divergence": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "第三章：衡阳之战",
+      "date": "永历六年 冬",
+      "briefing": "尼堪率八旗精锐南下，清廷意在一举压碎李定国连胜之势。衡州一线，山川、严冬、士气与粮秣都将变成战场的一部分。",
+      "choices": [
+        {
+          "id": "ambush_nikan",
+          "title": "诱敌深入，设伏衡阳",
+          "summary": "尊重史实战机，以战术优势抵消清军强势。",
+          "outcome": "李定国纳你设伏之议。清军骄进，尼堪中伏战死，明军再蹶名王，天下震动。",
+          "effects": {
+            "resources": {
+              "military.combat_ready": -6800,
+              "military.morale": 12,
+              "logistics.grain_tons": -800,
+              "political.li_dingguo_trust": 7,
+              "political.court_trust": 12,
+              "political.sun_kewang_hostility": 10
+            },
+            "flags": ["nikan_defeated"],
+            "divergence": 1
+          }
+        },
+        {
+          "id": "avoid_decisive_battle",
+          "title": "避其锋芒，保存主力",
+          "summary": "降低战败风险，但会放弃历史高光机会。",
+          "outcome": "主力退守，尼堪未能被歼。军队保存下来，可湖广民心与朝廷声望都失去了一次难得高峰。",
+          "effects": {
+            "resources": {
+              "military.combat_ready": -2300,
+              "military.morale": -8,
+              "logistics.grain_tons": -450,
+              "political.li_dingguo_trust": -5,
+              "political.court_trust": -8,
+              "political.sun_kewang_hostility": -3
+            },
+            "flags": ["nikan_survived"],
+            "divergence": 8
+          }
+        },
+        {
+          "id": "counter_supply",
+          "title": "先袭清军粮道，再寻决战",
+          "summary": "更复杂的作战，需要前期保存精锐。",
+          "requires": {
+            "flags": ["elite_preserved"]
+          },
+          "outcome": "白文选率轻兵袭其转运，清军进退失据。衡阳伏击仍成，明军伤亡较史实更轻。",
+          "effects": {
+            "resources": {
+              "military.combat_ready": -4200,
+              "military.morale": 14,
+              "logistics.grain_tons": -650,
+              "political.li_dingguo_trust": 10,
+              "political.court_trust": 12,
+              "political.sun_kewang_hostility": 12
+            },
+            "flags": ["nikan_defeated", "qing_supply_disrupted"],
+            "divergence": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "第四章：战略窗口",
+      "date": "永历七年",
+      "briefing": "两蹶名王后，清军短暂震动，南明内部却没有因此自动合拢。下一步是北上、东联，还是回头处理孙可望？",
+      "choices": [
+        {
+          "id": "contact_zheng",
+          "title": "重金开海路，联络郑成功",
+          "summary": "见效慢，但可能打开东西会师的可能。",
+          "requires": {
+            "min": {
+              "logistics.silver_taels": 70000
+            }
+          },
+          "outcome": "使者分路入粤闽，银两散出如水。数月后，郑氏方面终于回信，虽不许全力西进，却愿互通声气。",
+          "effects": {
+            "resources": {
+              "logistics.silver_taels": -22000,
+              "logistics.grain_tons": -300,
+              "political.zheng_chenggong_cooperation": 28,
+              "political.li_dingguo_trust": 3,
+              "political.sun_kewang_hostility": 4
+            },
+            "flags": ["li_zheng_channel"],
+            "divergence": 9
+          }
+        },
+        {
+          "id": "north_push",
+          "title": "乘胜北推湖广",
+          "summary": "扩大胜利，但后勤线承压。",
+          "outcome": "前锋再进，州县响应者渐多，粮道却被拉成细线。每一场胜利都更像向深水处多走一步。",
+          "effects": {
+            "resources": {
+              "military.combat_ready": -5200,
+              "military.morale": 5,
+              "logistics.grain_tons": -1200,
+              "political.court_trust": 8,
+              "political.sun_kewang_hostility": 9
+            },
+            "flags": ["huguang_pressure"],
+            "divergence": 6
+          }
+        },
+        {
+          "id": "contain_sun",
+          "title": "回身经营朝廷，压低孙可望掣肘",
+          "summary": "牺牲外线扩张，换内部稳定。",
+          "outcome": "你转入安龙与贵阳之间奔走，争取朝臣与诸将。孙可望未被消灭，但公开翻脸的成本变高了。",
+          "effects": {
+            "resources": {
+              "logistics.silver_taels": -12000,
+              "military.morale": -2,
+              "political.court_trust": 12,
+              "political.li_dingguo_trust": 4,
+              "political.sun_kewang_hostility": -18
+            },
+            "flags": ["sun_contained"],
+            "divergence": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "第五章：内讧危机",
+      "date": "永历八年至九年",
+      "briefing": "外战胜利没有修复内部裂缝。孙可望的猜忌、朝廷的怯懦、诸将的观望，正在把南明最后的战略窗口一寸寸合上。",
+      "choices": [
+        {
+          "id": "mediate_factions",
+          "title": "以永历诏命调停孙李",
+          "summary": "保守方案，依赖朝廷合法性。",
+          "outcome": "诏命颁下，双方暂缓兵戎。裂痕仍在，却为前线多争取了一段时间。",
+          "effects": {
+            "resources": {
+              "political.court_trust": -4,
+              "political.sun_kewang_hostility": -10,
+              "political.li_dingguo_trust": -2,
+              "military.morale": 1
+            },
+            "flags": ["civil_war_delayed"],
+            "divergence": 3
+          }
+        },
+        {
+          "id": "side_with_li",
+          "title": "明确站到李定国一边",
+          "summary": "巩固军事主心骨，冒内战风险。",
+          "outcome": "你将筹码押在李定国身上。军心更定，孙可望也终于确认你不可收买。",
+          "effects": {
+            "resources": {
+              "political.li_dingguo_trust": 10,
+              "political.sun_kewang_hostility": 16,
+              "military.morale": 5,
+              "military.combat_ready": -1800
+            },
+            "flags": ["li_backed"],
+            "divergence": 5
+          }
+        },
+        {
+          "id": "build_western_base",
+          "title": "退一步经营云贵根据地",
+          "summary": "承认北线难久持，争取长期存续。",
+          "outcome": "你劝李定国留下余力经营云贵。此举不够壮烈，却让败局来得更慢、更钝。",
+          "effects": {
+            "resources": {
+              "logistics.grain_tons": 500,
+              "logistics.silver_taels": -15000,
+              "military.morale": -3,
+              "political.li_dingguo_trust": 5,
+              "political.sun_kewang_hostility": -6
+            },
+            "flags": ["western_base"],
+            "divergence": 6
+          }
+        }
+      ]
+    }
+  ],
+  "endings": {
+    "tier_1": {
+      "name": "Tier 1：历史重演",
+      "text": "你曾在几个节点上争到过喘息，但粮道、内斗与清军压力最终合在一处。南明仍沿着熟悉的斜坡滑下去，人的努力没有消失，只是未能改变结构性的崩塌。"
+    },
+    "tier_2": {
+      "name": "Tier 2：延缓败局",
+      "text": "李定国主力尚存，孙李裂痕被拖慢，西南仍有可守之地。南明没有复兴，却多得了几年时间。对残局而言，时间本身已是战果。"
+    },
+    "tier_3": {
+      "name": "Tier 3：局部改写",
+      "text": "你保住了精锐，压低了内讧烈度，又打通了与郑氏的声气。天下大势仍重，但西南与东南第一次像两枚相互看见的棋子。史书不会说南明中兴，却不得不为这条岔路另起一行。"
+    }
+  }
+}
