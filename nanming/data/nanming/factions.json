@@ -1,0 +1,42 @@
+[
+  {
+    "id": "daxi_li",
+    "name": "大西军-李定国系",
+    "leader": "li_dingguo",
+    "stance": "loyal_to_ming",
+    "territory": ["yunnan", "guizhou", "guangxi_west"],
+    "objectives": ["抗清复明", "保存主力", "争取战略窗口"]
+  },
+  {
+    "id": "daxi_sun",
+    "name": "大西军-孙可望系",
+    "leader": "sun_kewang",
+    "stance": "tense_ally",
+    "territory": ["guizhou", "anlong"],
+    "objectives": ["控制朝廷", "压制李定国声望", "保有后方权力"]
+  },
+  {
+    "id": "yongli_court",
+    "name": "永历朝廷",
+    "leader": "yongli",
+    "stance": "legitimacy_center",
+    "territory": ["anlong"],
+    "objectives": ["维系统绪", "依附强军", "避免内部崩裂"]
+  },
+  {
+    "id": "zheng",
+    "name": "郑氏集团",
+    "leader": "zheng_chenggong",
+    "stance": "distant_ally",
+    "territory": ["fujian_coast", "sea_routes"],
+    "objectives": ["保有海上力量", "牵制清军", "谋取东南根基"]
+  },
+  {
+    "id": "qing",
+    "name": "清廷南方军政体系",
+    "leader": "hong_chengchou",
+    "stance": "enemy",
+    "territory": ["huguang", "guangdong", "jiangnan"],
+    "objectives": ["消灭永历政权", "分化南明内部", "恢复南方控制"]
+  }
+]

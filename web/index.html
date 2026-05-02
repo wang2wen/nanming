@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>南明残局</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="seal">明</div>
+          <div>
+            <h1>南明残局</h1>
+            <p>历史约束型动态叙事策略游戏</p>
+          </div>
+        </div>
+        <div class="chapter-meta">
+          <span id="chapter-date">永历六年 春</span>
+          <strong id="chapter-title">第一章：出滇序章</strong>
+        </div>
+        <div class="resource-strip" aria-label="资源状态">
+          <div><span>兵力</span><strong id="res-troops">62000</strong></div>
+          <div><span>粮草</span><strong id="res-grain">4500</strong></div>
+          <div><span>白银</span><strong id="res-silver">120000</strong></div>
+          <div><span>士气</span><strong id="res-morale">72</strong></div>
+        </div>
+      </header>
+
+      <section class="main-grid">
+        <aside class="map-panel" aria-label="战略地图">
+          <div class="panel-heading">
+            <h2>天下形势</h2>
+            <span>战略示意图</span>
+          </div>
+          <div class="map-wrap">
+            <svg class="china-map" viewBox="0 0 640 520" role="img" aria-label="完整中国战略示意地图，包含台湾、海南与南海诸岛附图">
+              <defs>
+                <filter id="paper-noise">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
+                  <feColorMatrix type="saturate" values="0" />
+                  <feComponentTransfer>
+                    <feFuncA type="table" tableValues="0 0.08" />
+                  </feComponentTransfer>
+                </filter>
+                <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                  <path d="M0,0 L9,3 L0,6 Z" fill="#a64235" />
+                </marker>
+                <marker id="arrow-sea" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                  <path d="M0,0 L9,3 L0,6 Z" fill="#3c7472" />
+                </marker>
+              </defs>
+              <rect x="0" y="0" width="640" height="520" fill="#d7c39b" />
+              <rect x="0" y="0" width="640" height="520" filter="url(#paper-noise)" />
+
+              <path class="land-outline" d="M142 109 L198 76 L259 92 L310 75 L369 102 L427 89 L493 128 L526 185 L503 233 L529 277 L485 327 L470 381 L406 405 L356 387 L305 421 L247 395 L202 407 L163 365 L119 354 L93 301 L108 245 L72 203 L104 154 Z" />
+              <path class="inner-region" d="M135 244 L205 226 L262 246 L309 221 L366 236 L430 217 L493 235" />
+              <path class="inner-region" d="M210 93 L221 160 L199 226 L209 302 L188 384" />
+              <path class="inner-region" d="M312 78 L305 150 L313 221 L300 300 L322 406" />
+              <path class="inner-region" d="M422 92 L418 157 L431 217 L419 297 L404 405" />
+
+              <ellipse class="island" cx="462" cy="389" rx="24" ry="12" transform="rotate(-18 462 389)" />
+              <path class="island taiwan" d="M544 284 C562 300 561 338 543 365 C524 342 521 305 544 284 Z" />
+              <text class="map-label" x="552" y="330">台湾</text>
+              <text class="map-label" x="455" y="424">海南</text>
+
+              <circle class="city ming" cx="208" cy="323" r="7" />
+              <text class="map-label" x="165" y="319">昆明</text>
+              <circle class="city ming" cx="267" cy="307" r="7" />
+              <text class="map-label" x="274" y="300">贵阳</text>
+              <circle class="city focus" cx="352" cy="331" r="8" />
+              <text class="map-label strong" x="360" y="326">桂林</text>
+              <circle class="city threat" cx="381" cy="280" r="7" />
+              <text class="map-label" x="390" y="276">衡州</text>
+              <circle class="city court" cx="252" cy="345" r="7" />
+              <text class="map-label" x="258" y="362">安龙</text>
+              <circle class="city sea" cx="486" cy="315" r="7" />
+              <text class="map-label" x="495" y="314">福建海路</text>
+
+              <path class="route-red" d="M208 323 C236 304 263 306 267 307 C292 306 328 323 352 331" marker-end="url(#arrow-red)" />
+              <path class="route-red muted" d="M352 331 C362 310 373 291 381 280" marker-end="url(#arrow-red)" />
+              <path class="route-sea" d="M352 331 C416 353 457 343 486 315" marker-end="url(#arrow-sea)" />
+              <path class="route-threat" d="M449 231 C422 246 399 258 381 280" marker-end="url(#arrow-red)" />
+              <path class="route-threat" d="M492 272 C455 289 402 310 352 331" marker-end="url(#arrow-red)" />
+
+              <text class="map-note" x="34" y="40">朱砂：李定国出滇线　青线：联郑海路　灰箭：清军压力</text>
+
+              <g class="south-sea-inset">
+                <rect x="468" y="396" width="138" height="92" rx="4" />
+                <text x="480" y="417">南海诸岛附图</text>
+                <circle cx="491" cy="438" r="2" />
+                <circle cx="527" cy="450" r="2" />
+                <circle cx="563" cy="463" r="2" />
+                <circle cx="584" cy="440" r="2" />
+                <path d="M484 468 C522 486 560 490 594 471" />
+              </g>
+            </svg>
+          </div>
+        </aside>
+
+        <section class="briefing-panel" aria-label="局势简报">
+          <div class="panel-heading">
+            <h2>军前议事</h2>
+            <span id="chapter-id">第一章</span>
+          </div>
+          <article class="dispatch">
+            <p id="briefing-text"></p>
+            <div class="briefing-groups" id="briefing-groups"></div>
+          </article>
+          <section class="result-box" id="result-box" hidden>
+            <h3>判定</h3>
+            <p id="result-text"></p>
+          </section>
+        </section>
+
+        <aside class="relations-panel" aria-label="人物与关系">
+          <div class="panel-heading">
+            <h2>人物与关系</h2>
+            <span>幕府视角</span>
+          </div>
+          <div class="persona self">
+            <div class="portrait scholar">参</div>
+            <div>
+              <strong>你</strong>
+              <span>李定国帐下新任参军</span>
+            </div>
+          </div>
+          <div class="persona-list">
+            <div class="persona">
+              <div class="portrait general">李</div>
+              <div><strong>李定国</strong><span>主帅 / 晋王</span></div>
+            </div>
+            <div class="persona">
+              <div class="portrait rival">孙</div>
+              <div><strong>孙可望</strong><span>掣肘者 / 秦王</span></div>
+            </div>
+            <div class="persona">
+              <div class="portrait court">帝</div>
+              <div><strong>永历帝</strong><span>正统来源</span></div>
+            </div>
+            <div class="persona">
+              <div class="portrait sea">郑</div>
+              <div><strong>郑成功</strong><span>潜在盟友</span></div>
+            </div>
+          </div>
+          <div class="meters">
+            <div class="meter"><label>李定国信任 <span id="m-li">78</span></label><i><b id="bar-li"></b></i></div>
+            <div class="meter"><label>孙可望敌意 <span id="m-sun">65</span></label><i><b id="bar-sun"></b></i></div>
+            <div class="meter"><label>朝廷信任 <span id="m-court">55</span></label><i><b id="bar-court"></b></i></div>
+            <div class="meter"><label>郑氏协作 <span id="m-zheng">20</span></label><i><b id="bar-zheng"></b></i></div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="choice-dock" aria-label="策略选择">
+        <div class="dock-title">
+          <span>策略决断</span>
+          <button id="restart-btn" type="button">重开</button>
+        </div>
+        <div class="choice-grid" id="choice-grid"></div>
+      </section>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>

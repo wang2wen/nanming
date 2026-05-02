@@ -14,6 +14,18 @@
 python nanming.py
 ```
 
+图形界面原型：
+
+```bash
+python -m http.server 8765
+```
+
+然后在浏览器打开：
+
+```text
+http://localhost:8765/web/
+```
+
 读取自动存档：
 
 ```bash
@@ -24,6 +36,12 @@ python nanming.py --load autosave
 
 ```bash
 python -m unittest discover -s tests
+```
+
+校验剧本数据：
+
+```bash
+python tools/data_validator.py
 ```
 
 ## 当前边界

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "li_dingguo",
+    "name": "李定国",
+    "title": "晋王",
+    "faction": "daxi_li",
+    "role": "general",
+    "traits": ["忠明", "善战", "重义"],
+    "stats": {
+      "military": 95,
+      "politics": 58,
+      "charisma": 82,
+      "loyalty_to_ming": 96
+    },
+    "historical_fate": {
+      "death_year": 1662,
+      "summary": "永历十六年病逝于勐腊一带",
+      "can_be_changed": true,
+      "change_difficulty": "very_hard"
+    }
+  },
+  {
+    "id": "sun_kewang",
+    "name": "孙可望",
+    "title": "秦王",
+    "faction": "daxi_sun",
+    "role": "warlord",
+    "traits": ["权欲", "多疑", "善治后方"],
+    "stats": {
+      "military": 72,
+      "politics": 86,
+      "charisma": 70,
+      "loyalty_to_ming": 25
+    },
+    "historical_fate": {
+      "death_year": 1660,
+      "summary": "降清后病死",
+      "can_be_changed": true,
+      "change_difficulty": "hard"
+    }
+  },
+  {
+    "id": "yongli",
+    "name": "朱由榔",
+    "title": "永历帝",
+    "faction": "yongli_court",
+    "role": "emperor",
+    "traits": ["正统", "犹疑", "受制于人"],
+    "stats": {
+      "military": 20,
+      "politics": 45,
+      "charisma": 52,
+      "loyalty_to_ming": 90
+    },
+    "historical_fate": {
+      "death_year": 1662,
+      "summary": "被吴三桂绞杀于昆明",
+      "can_be_changed": true,
+      "change_difficulty": "very_hard"
+    }
+  },
+  {
+    "id": "liu_wenxiu",
+    "name": "刘文秀",
+    "title": "蜀王",
+    "faction": "daxi_li",
+    "role": "general",
+    "traits": ["谨慎", "稳健", "有威望"],
+    "stats": {
+      "military": 84,
+      "politics": 68,
+      "charisma": 74,
+      "loyalty_to_ming": 78
+    },
+    "historical_fate": {
+      "death_year": 1658,
+      "summary": "病逝于云南",
+      "can_be_changed": true,
+      "change_difficulty": "medium"
+    }
+  },
+  {
+    "id": "bai_wenxuan",
+    "name": "白文选",
+    "title": "巩昌王",
+    "faction": "daxi_li",
+    "role": "general",
+    "traits": ["忠诚", "能战", "执行力强"],
+    "stats": {
+      "military": 82,
+      "politics": 48,
+      "charisma": 66,
+      "loyalty_to_ming": 82
+    },
+    "historical_fate": {
+      "death_year": 1674,
+      "summary": "后降清，卒年有不同记载",
+      "can_be_changed": true,
+      "change_difficulty": "medium"
+    }
+  },
+  {
+    "id": "zheng_chenggong",
+    "name": "郑成功",
+    "title": "延平王",
+    "faction": "zheng",
+    "role": "naval_warlord",
+    "traits": ["海上强权", "独立战略", "忠明名义"],
+    "stats": {
+      "military": 88,
+      "politics": 76,
+      "charisma": 86,
+      "loyalty_to_ming": 72
+    },
+    "historical_fate": {
+      "death_year": 1662,
+      "summary": "收复台湾后不久病逝",
+      "can_be_changed": true,
+      "change_difficulty": "hard"
+    }
+  },
+  {
+    "id": "kong_youde",
+    "name": "孔有德",
+    "title": "定南王",
+    "faction": "qing",
+    "role": "enemy_prince",
+    "traits": ["降清藩王", "据守桂林"],
+    "stats": {
+      "military": 70,
+      "politics": 52,
+      "charisma": 55,
+      "loyalty_to_ming": 0
+    },
+    "historical_fate": {
+      "death_year": 1652,
+      "summary": "桂林城破后自焚",
+      "can_be_changed": true,
+      "change_difficulty": "hard"
+    }
+  },
+  {
+    "id": "nikan",
+    "name": "尼堪",
+    "title": "敬谨亲王",
+    "faction": "qing",
+    "role": "enemy_prince",
+    "traits": ["八旗宗室", "南征主帅"],
+    "stats": {
+      "military": 78,
+      "politics": 50,
+      "charisma": 62,
+      "loyalty_to_ming": 0
+    },
+    "historical_fate": {
+      "death_year": 1652,
+      "summary": "衡州之战中阵亡",
+      "can_be_changed": true,
+      "change_difficulty": "medium"
+    }
+  },
+  {
+    "id": "hong_chengchou",
+    "name": "洪承畴",
+    "title": "经略大学士",
+    "faction": "qing",
+    "role": "strategist",
+    "traits": ["熟悉明制", "善于分化", "稳健用兵"],
+    "stats": {
+      "military": 76,
+      "politics": 88,
+      "charisma": 68,
+      "loyalty_to_ming": 0
+    },
+    "historical_fate": {
+      "death_year": 1665,
+      "summary": "降清后主持南方经略，康熙初年病逝",
+      "can_be_changed": false,
+      "change_difficulty": "fixed"
+    }
+  }
+]

@@ -1,0 +1,57 @@
+[
+  {
+    "id": "li_dingguo_enters_guangxi",
+    "name": "李定国出滇入桂",
+    "date": "1652春夏",
+    "type": "campaign",
+    "participants": ["li_dingguo", "sun_kewang"],
+    "historical_outcome": "李定国率军东出，开启两广、湖广攻势",
+    "chapter_id": 1,
+    "can_be_changed": true,
+    "divergence_cost": 2
+  },
+  {
+    "id": "battle_guilin_1652",
+    "name": "桂林之战",
+    "date": "1652夏",
+    "type": "battle",
+    "participants": ["li_dingguo", "kong_youde"],
+    "historical_outcome": "明军攻克桂林，孔有德自焚",
+    "chapter_id": 2,
+    "can_be_changed": true,
+    "divergence_cost": 5
+  },
+  {
+    "id": "battle_hengzhou_1652",
+    "name": "衡州之战",
+    "date": "1652冬",
+    "type": "battle",
+    "participants": ["li_dingguo", "nikan"],
+    "historical_outcome": "李定国设伏击败清军，尼堪阵亡",
+    "chapter_id": 3,
+    "can_be_changed": true,
+    "divergence_cost": 6
+  },
+  {
+    "id": "strategic_window_1653",
+    "name": "两蹶名王后的战略窗口",
+    "date": "1653",
+    "type": "strategic_window",
+    "participants": ["li_dingguo", "sun_kewang", "zheng_chenggong"],
+    "historical_outcome": "南明未能整合西南与东南力量，战果逐步消散",
+    "chapter_id": 4,
+    "can_be_changed": true,
+    "divergence_cost": 8
+  },
+  {
+    "id": "sun_li_conflict",
+    "name": "孙李矛盾激化",
+    "date": "1654-1655",
+    "type": "political_crisis",
+    "participants": ["li_dingguo", "sun_kewang", "yongli"],
+    "historical_outcome": "内部矛盾持续消耗抗清力量",
+    "chapter_id": 5,
+    "can_be_changed": true,
+    "divergence_cost": 7
+  }
+]

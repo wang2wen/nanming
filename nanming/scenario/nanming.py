@@ -15,4 +15,16 @@ class NanmingScenario(Scenario):
 
     def load(self) -> dict[str, Any]:
         with self.data_path.open("r", encoding="utf-8") as f:
-            return json.load(f)
+            scenario = json.load(f)
+
+        data_dir = self.data_path.parent
+        for key, filename in {
+            "characters": "characters.json",
+            "factions": "factions.json",
+            "events": "events.json"
+        }.items():
+            path = data_dir / filename
+            if path.exists():
+                with path.open("r", encoding="utf-8") as f:
+                    scenario[key] = json.load(f)
+        return scenario
