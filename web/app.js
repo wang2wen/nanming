@@ -10,6 +10,24 @@ const state = {
   lastReport: null,
 };
 
+const RESOURCE_LABELS = {
+  "military.combat_ready": "可战兵力",
+  "military.morale": "士气",
+  "logistics.grain_tons": "粮草",
+  "logistics.silver_taels": "白银",
+  "political.court_trust": "朝廷信任",
+  "political.li_dingguo_trust": "李定国信任",
+  "political.sun_kewang_hostility": "孙可望敌意",
+  "political.zheng_chenggong_cooperation": "郑氏协作",
+};
+
+const FLAG_LABELS = {
+  logistics_prepared: "前期粮道已整备",
+  elite_preserved: "桂林阶段保存精锐",
+  li_zheng_channel: "已打通联郑声气",
+  sun_contained: "孙可望掣肘被压低",
+};
+
 const ids = {
   chapterDate: document.getElementById("chapter-date"),
   chapterTitle: document.getElementById("chapter-title"),
@@ -135,20 +153,23 @@ function addGroup(title, items) {
 }
 
 function choiceCard(choice, index) {
+  const blockers = choiceBlockers(choice);
+  const isSelected = index === state.selectedChoiceIndex;
   const button = document.createElement("button");
-  button.className = `choice-card${index === state.selectedChoiceIndex ? " selected" : ""}`;
+  button.className = `choice-card${isSelected ? " selected" : ""}${blockers.length ? " risky" : ""}`;
   button.type = "button";
   button.innerHTML = `
     <h3>${index + 1}. ${escapeHtml(choice.title)}</h3>
     <p class="summary">${escapeHtml(choice.summary)}</p>
+    <p class="viability ${blockers.length ? "warn" : "ready"}">${escapeHtml(viabilityText(blockers))}</p>
     <dl>
       ${detail("耗时", durationLabel(choice))}
       ${detail("代价", choice.cost)}
       ${detail("风险", choice.risk)}
       ${detail("预期", choice.consequence_preview)}
     </dl>
-    <span class="commit">${index === state.selectedChoiceIndex ? "待执行" : "选定此策"}</span>
-    ${index === state.selectedChoiceIndex ? '<small class="selection-help">已选定，请点击右下角执行</small>' : ""}
+    <span class="commit">${commitLabel(isSelected, blockers)}</span>
+    ${isSelected ? `<small class="selection-help">${escapeHtml(selectionHelp(blockers))}</small>` : ""}
   `;
   button.addEventListener("click", () => selectChoice(index));
   return button;
@@ -173,8 +194,11 @@ function renderCommandState() {
     return;
   }
   const choice = chapter.choices[state.selectedChoiceIndex];
-  ids.durationHint.textContent = `预计耗时 ${durationLabel(choice)} / 本章窗口 ${chapter.time_limit_months || "?"} 个月`;
-  ids.advance.textContent = `执行：${choice.title}`;
+  const blockers = choiceBlockers(choice);
+  ids.durationHint.textContent = blockers.length
+    ? `预检未通过：${blockers[0]}`
+    : `预计耗时 ${durationLabel(choice)} / 本章窗口 ${chapter.time_limit_months || "?"} 个月`;
+  ids.advance.textContent = blockers.length ? `仍要提交：${choice.title}` : `执行：${choice.title}`;
   ids.advance.disabled = false;
 }
 
@@ -228,6 +252,9 @@ function buildReport(chapter, choice, outcome, before, blocked) {
     timeSpent: durationLabel(choice),
     fromTime: chapter.current_time || chapter.date,
     toTime: nextChapterTime(),
+    historicalActual: chapter.historical_actual || "",
+    historicalNote: choice.historical_note || "",
+    divergenceDelta: choice.effects?.divergence || 0,
     changes: resourceChanges(before, state.resources),
     divergence: state.divergenceScore,
     flags: [...state.flags],
@@ -235,17 +262,7 @@ function buildReport(chapter, choice, outcome, before, blocked) {
 }
 
 function resourceChanges(before, after) {
-  const labels = {
-    "military.combat_ready": "可战兵力",
-    "military.morale": "士气",
-    "logistics.grain_tons": "粮草",
-    "logistics.silver_taels": "白银",
-    "political.court_trust": "朝廷信任",
-    "political.li_dingguo_trust": "李定国信任",
-    "political.sun_kewang_hostility": "孙可望敌意",
-    "political.zheng_chenggong_cooperation": "郑氏协作",
-  };
-  return Object.entries(labels)
+  return Object.entries(RESOURCE_LABELS)
     .map(([path, label]) => {
       const delta = getPath(after, path) - getPath(before, path);
       return { label, delta };
@@ -269,8 +286,17 @@ function renderReport() {
     <em>时间推进：${escapeHtml(state.lastReport.fromTime)} → ${escapeHtml(state.lastReport.toTime)}（耗时 ${escapeHtml(state.lastReport.timeSpent)}）</em>
     <span>${escapeHtml(state.lastReport.outcome)}</span>
     ${changeText}
-    <em>历史偏离度：${state.lastReport.divergence}</em>
+    <section class="review-grid">
+      ${reviewBlock("史实参照", state.lastReport.historicalActual)}
+      ${reviewBlock("复盘判断", state.lastReport.historicalNote)}
+    </section>
+    <em>历史偏离：+${state.lastReport.divergenceDelta} / 累计 ${state.lastReport.divergence}</em>
   `;
+}
+
+function reviewBlock(title, text) {
+  if (!text) return "";
+  return `<article><b>${escapeHtml(title)}</b><p>${escapeHtml(text)}</p></article>`;
 }
 
 function durationLabel(choice) {
@@ -287,14 +313,47 @@ function nextChapterTime() {
 }
 
 function blockedReason(choice) {
+  return choiceBlockers(choice)[0] || null;
+}
+
+function choiceBlockers(choice) {
   const requires = choice.requires || {};
+  const blockers = [];
   for (const [path, min] of Object.entries(requires.min || {})) {
-    if (getPath(state.resources, path) < min) return `${path} 低于最低需求 ${min}`;
+    const current = getPath(state.resources, path);
+    if (current < min) {
+      blockers.push(`${resourceLabel(path)}不足（需 ${min}，现 ${current}）`);
+    }
   }
   for (const flag of requires.flags || []) {
-    if (!state.flags.includes(flag)) return `缺少前置条件：${flag}`;
+    if (!state.flags.includes(flag)) {
+      blockers.push(`缺少前置条件：${flagLabel(flag)}`);
+    }
   }
-  return null;
+  return blockers;
+}
+
+function viabilityText(blockers) {
+  if (!blockers.length) return "预检：可执行";
+  return `预检：条件不足 - ${blockers[0]}`;
+}
+
+function commitLabel(isSelected, blockers) {
+  if (!isSelected) return blockers.length ? "有风险" : "选定此策";
+  return blockers.length ? "待复核" : "待执行";
+}
+
+function selectionHelp(blockers) {
+  if (!blockers.length) return "已选定，请点击右下角执行";
+  return "条件不足，仍可提交但会被搁置";
+}
+
+function resourceLabel(path) {
+  return RESOURCE_LABELS[path] || path;
+}
+
+function flagLabel(flag) {
+  return FLAG_LABELS[flag] || flag;
 }
 
 function applyDeltas(deltas) {

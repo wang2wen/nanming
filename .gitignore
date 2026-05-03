@@ -1,5 +1,6 @@
 # Runtime data
 saves/
+.tmp/
 
 # Python bytecode and caches
 __pycache__/

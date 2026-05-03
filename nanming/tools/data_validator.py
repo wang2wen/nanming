@@ -74,6 +74,8 @@ class ScenarioValidator:
                 errors.append(f"chapter {chapter.get('id')} needs at least 2 choices")
             if not chapter.get("current_time"):
                 errors.append(f"chapter {chapter.get('id')} missing current_time")
+            if not chapter.get("historical_actual"):
+                errors.append(f"chapter {chapter.get('id')} missing historical_actual")
             if not isinstance(chapter.get("time_limit_months"), int) or chapter.get("time_limit_months") <= 0:
                 errors.append(f"chapter {chapter.get('id')} needs positive time_limit_months")
             for choice in chapter.get("choices", []):
@@ -83,7 +85,7 @@ class ScenarioValidator:
                 choice_ids.add(choice_id)
                 if not isinstance(choice.get("duration_months"), int) or choice.get("duration_months") <= 0:
                     errors.append(f"choice {choice_id} needs positive duration_months")
-                for field in ("cost", "risk", "consequence_preview"):
+                for field in ("cost", "risk", "consequence_preview", "historical_note"):
                     if not choice.get(field):
                         errors.append(f"choice {choice_id} missing {field}")
                 for path in self._resource_paths(choice):

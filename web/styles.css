@@ -1,4 +1,6 @@
 :root {
+  --gap: clamp(3px, 0.55vw, 7px);
+  --frame-pad: clamp(4px, 0.55vw, 7px);
   --bg: #12130f;
   --hud: #1b1b16;
   --hud-2: #242219;
@@ -25,11 +27,12 @@
 html,
 body {
   width: 100%;
-  min-height: 100%;
+  height: 100%;
   margin: 0;
 }
 
 body {
+  overflow: hidden;
   color: var(--gold);
   font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
   background:
@@ -38,20 +41,33 @@ body {
   letter-spacing: 0;
 }
 
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.35), transparent 16%, transparent 84%, rgba(0, 0, 0, 0.35)),
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 5px);
+  mix-blend-mode: overlay;
+  opacity: 0.55;
+}
+
 button {
   font: inherit;
 }
 
 .game-shell {
   width: 100vw;
-  min-height: 100vh;
-  padding: 5px;
+  height: 100vh;
+  min-height: 0;
+  padding: var(--frame-pad);
   display: grid;
-  grid-template-rows: 64px minmax(0, 1fr) 252px;
-  gap: 5px;
+  grid-template-rows: clamp(48px, 7.4vh, 64px) minmax(0, 1fr) clamp(190px, 30vh, 238px);
+  gap: var(--gap);
   background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.35), transparent 18%, transparent 82%, rgba(0, 0, 0, 0.35)),
-    repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 4px);
+    radial-gradient(circle at 48% 7%, rgba(196, 154, 84, 0.08), transparent 34%),
+    linear-gradient(180deg, rgba(37, 35, 26, 0.72), rgba(11, 12, 10, 0.92));
 }
 
 .topbar,
@@ -72,15 +88,17 @@ button {
 
 .topbar {
   display: grid;
-  grid-template-columns: 430px minmax(360px, 1fr) 540px 128px;
+  grid-template-columns: minmax(228px, 25%) minmax(230px, 26%) minmax(300px, 39%) minmax(78px, 10%);
   align-items: stretch;
   gap: 0;
+  overflow: hidden;
 }
 
 .brand,
 .chapter-meta,
 .resource-strip,
 .top-actions {
+  min-width: 0;
   border-right: 1px solid rgba(196, 154, 84, 0.22);
 }
 
@@ -88,9 +106,10 @@ button {
   display: grid;
   grid-template-columns: auto auto 1fr;
   align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
+  gap: clamp(5px, 0.8vw, 10px);
+  padding: clamp(5px, 0.75vh, 8px) clamp(8px, 1vw, 14px);
   min-width: 0;
+  overflow: hidden;
 }
 
 .seal {
@@ -105,8 +124,8 @@ button {
 }
 
 .hud-chip {
-  height: 34px;
-  padding: 0 14px;
+  height: clamp(27px, 4vh, 34px);
+  padding: 0 clamp(8px, 1vw, 14px);
   border: 1px solid rgba(196, 154, 84, 0.34);
   color: var(--gold);
   background: rgba(201, 183, 143, 0.05);
@@ -123,10 +142,12 @@ p {
 .brand h1 {
   color: #e5c17a;
   font-family: "KaiTi", "STKaiti", "Microsoft YaHei", serif;
-  font-size: 32px;
+  font-size: clamp(23px, 2.45vw, 32px);
   line-height: 1;
   text-shadow: 0 2px 0 #000;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .brand p,
@@ -137,34 +158,43 @@ p {
   font-size: 12px;
 }
 
+.brand > div:last-child {
+  min-width: 0;
+  overflow: hidden;
+}
+
 .chapter-meta {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: clamp(7px, 1.3vw, 18px);
   min-width: 0;
   font-family: "KaiTi", "STKaiti", serif;
+  overflow: hidden;
 }
 
 .chapter-meta span {
   color: #e0ba70;
-  font-size: 22px;
+  font-size: clamp(16px, 1.7vw, 22px);
 }
 
 .chapter-meta strong {
   color: #f0d7a0;
-  font-size: 21px;
+  font-size: clamp(16px, 1.65vw, 21px);
   font-weight: 700;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .resource-strip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
+  min-width: 0;
 }
 
 .resource-strip div {
-  padding: 8px 14px 6px;
+  padding: clamp(5px, 0.7vh, 8px) clamp(6px, 1vw, 14px) 5px;
   display: grid;
   place-items: center;
   border-right: 1px solid rgba(196, 154, 84, 0.18);
@@ -179,14 +209,18 @@ p {
   display: block;
   margin-top: 2px;
   color: #ead19a;
-  font-size: 20px;
+  font-size: clamp(15px, 1.55vw, 20px);
   font-weight: 700;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .top-actions {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   border-right: 0;
+  min-width: 0;
 }
 
 .top-actions button {
@@ -204,8 +238,9 @@ p {
 .main-grid {
   min-height: 0;
   display: grid;
-  grid-template-columns: 47% 23% 30%;
-  gap: 5px;
+  grid-template-columns: minmax(360px, 45%) minmax(250px, 27%) minmax(230px, 28%);
+  gap: var(--gap);
+  overflow: hidden;
 }
 
 .map-panel,
@@ -218,20 +253,40 @@ p {
   flex-direction: column;
 }
 
+.dispatch,
+.result-box,
+.choice-card dl {
+  scrollbar-color: rgba(196, 154, 84, 0.45) rgba(0, 0, 0, 0.14);
+  scrollbar-width: thin;
+}
+
+.dispatch::-webkit-scrollbar,
+.result-box::-webkit-scrollbar,
+.choice-card dl::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.dispatch::-webkit-scrollbar-thumb,
+.result-box::-webkit-scrollbar-thumb,
+.choice-card dl::-webkit-scrollbar-thumb {
+  background: rgba(196, 154, 84, 0.42);
+}
+
 .panel-heading {
-  height: 48px;
+  height: clamp(36px, 5.4vh, 48px);
   flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 18px;
+  padding: 0 clamp(10px, 1.2vw, 18px);
   border-bottom: 1px solid rgba(196, 154, 84, 0.22);
 }
 
 .panel-heading h2 {
   color: #e4c58b;
   font-family: "KaiTi", "STKaiti", serif;
-  font-size: 21px;
+  font-size: clamp(16px, 1.45vw, 21px);
   letter-spacing: 0;
 }
 
@@ -242,7 +297,7 @@ p {
 .map-wrap {
   flex: 1;
   min-height: 0;
-  padding: 8px;
+  padding: clamp(5px, 0.7vw, 8px);
   background: #171611;
 }
 
@@ -374,7 +429,7 @@ p {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 18px 20px 10px;
+  padding: clamp(10px, 1.4vh, 18px) clamp(12px, 1.35vw, 20px) 8px;
   color: var(--ink);
   background:
     linear-gradient(90deg, rgba(83, 55, 31, 0.08), transparent 12%, transparent 88%, rgba(83, 55, 31, 0.08)),
@@ -384,15 +439,15 @@ p {
 #briefing-text {
   color: #302518;
   font-family: "KaiTi", "STKaiti", "Microsoft YaHei", serif;
-  font-size: 16px;
-  line-height: 1.75;
+  font-size: clamp(13px, 1.05vw, 16px);
+  line-height: 1.58;
 }
 
 .briefing-groups {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 10px;
-  margin-top: 14px;
+  gap: clamp(6px, 1vh, 10px);
+  margin-top: clamp(8px, 1.25vh, 14px);
 }
 
 .brief-group {
@@ -408,7 +463,7 @@ p {
   color: #ead8b4;
   background: #252217;
   font-family: "KaiTi", "STKaiti", serif;
-  font-size: 18px;
+  font-size: clamp(14px, 1.1vw, 18px);
 }
 
 .brief-group ul {
@@ -417,17 +472,19 @@ p {
 }
 
 .brief-group li {
-  margin: 5px 0;
+  margin: 4px 0;
   color: #332718;
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: clamp(12px, 0.95vw, 14px);
+  line-height: 1.42;
 }
 
 .result-box {
   flex: 0 0 auto;
-  margin: 0 14px 14px;
+  max-height: 42%;
+  overflow: auto;
+  margin: 0 clamp(9px, 1vw, 14px) clamp(9px, 1vw, 14px);
   border: 1px solid rgba(112, 42, 35, 0.45);
-  padding: 10px 12px;
+  padding: clamp(7px, 0.9vh, 10px) clamp(8px, 0.9vw, 12px);
   color: #2d2116;
   background: rgba(159, 66, 53, 0.12);
 }
@@ -439,10 +496,10 @@ p {
 
 #result-text {
   display: grid;
-  gap: 8px;
+  gap: clamp(5px, 0.8vh, 8px);
   color: #2d2116;
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: clamp(12px, 0.95vw, 14px);
+  line-height: 1.42;
 }
 
 #result-text strong,
@@ -489,35 +546,60 @@ p {
   font-size: 13px;
 }
 
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(5px, 0.75vw, 8px);
+}
+
+.review-grid article {
+  padding: 6px 8px;
+  border: 1px solid rgba(112, 42, 35, 0.18);
+  background: rgba(255, 244, 212, 0.16);
+}
+
+.review-grid b {
+  display: block;
+  color: #7d2a22;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.review-grid p {
+  color: #3a2b1b;
+  font-size: clamp(11px, 0.86vw, 13px);
+  line-height: 1.38;
+}
+
 .relations-panel {
   padding-bottom: 10px;
 }
 
 .relations-panel .panel-heading {
-  height: 55px;
+  height: clamp(38px, 5.7vh, 55px);
 }
 
 .persona,
 .meters {
-  margin: 10px 14px 0;
+  margin: clamp(7px, 1vh, 10px) clamp(8px, 1vw, 14px) 0;
 }
 
 .persona {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: clamp(8px, 1vw, 14px);
   border: 1px solid rgba(196, 154, 84, 0.28);
   background: rgba(217, 194, 148, 0.06);
 }
 
 .persona.self {
-  min-height: 142px;
-  padding: 14px;
+  min-height: clamp(88px, 17vh, 142px);
+  padding: clamp(8px, 1vw, 14px);
 }
 
 .persona.self .portrait {
-  width: 112px;
-  height: 112px;
+  width: clamp(62px, 8vw, 112px);
+  height: clamp(62px, 8vw, 112px);
   border-radius: 4px;
   font-size: 32px;
   background:
@@ -527,40 +609,40 @@ p {
 
 .persona.self strong {
   color: #ead19a;
-  font-size: 23px;
+  font-size: clamp(17px, 1.7vw, 23px);
 }
 
 .persona.self span {
-  margin-top: 8px;
+  margin-top: 6px;
   color: #d6bc81;
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: clamp(11px, 0.96vw, 14px);
+  line-height: 1.38;
 }
 
 .persona-list {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 9px;
-  margin: 12px 14px 0;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(6px, 0.7vw, 9px);
+  margin: clamp(8px, 1vh, 12px) clamp(8px, 1vw, 14px) 0;
 }
 
 .persona-list .persona {
   min-width: 0;
   margin: 0;
-  padding: 8px;
+  padding: clamp(6px, 0.75vw, 8px);
   display: grid;
   justify-items: center;
   text-align: center;
 }
 
 .portrait {
-  width: 66px;
-  height: 76px;
+  width: clamp(42px, 4.2vw, 66px);
+  height: clamp(46px, 5vw, 76px);
   display: grid;
   place-items: center;
   color: #eeddb4;
   font-family: "KaiTi", "STKaiti", serif;
-  font-size: 25px;
+  font-size: clamp(18px, 1.8vw, 25px);
   font-weight: 800;
   border: 1px solid rgba(196, 154, 84, 0.34);
   box-shadow: inset 0 0 22px rgba(0,0,0,0.35);
@@ -580,18 +662,18 @@ p {
 .persona-list .persona strong {
   color: #e5c17a;
   margin-top: 5px;
-  font-size: 13px;
+  font-size: clamp(11px, 0.95vw, 13px);
 }
 
 .persona-list .persona span {
-  font-size: 11px;
-  line-height: 1.35;
+  font-size: clamp(10px, 0.8vw, 11px);
+  line-height: 1.25;
 }
 
 .meters {
   display: grid;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: clamp(7px, 1vh, 12px);
+  padding: clamp(8px, 1vw, 12px) clamp(8px, 1vw, 14px);
   border: 1px solid rgba(196, 154, 84, 0.25);
   margin-top: auto;
   background: rgba(0,0,0,0.16);
@@ -599,11 +681,11 @@ p {
 
 .meter label {
   display: grid;
-  grid-template-columns: 94px 1fr 36px;
+  grid-template-columns: clamp(70px, 7vw, 94px) 1fr 32px;
   align-items: center;
   gap: 8px;
   color: #d6bc81;
-  font-size: 14px;
+  font-size: clamp(11px, 0.95vw, 14px);
 }
 
 .meter i {
@@ -627,31 +709,35 @@ p {
 
 .bottom-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 288px;
-  gap: 5px;
+  grid-template-columns: minmax(0, 1fr) clamp(205px, 18vw, 288px);
+  gap: var(--gap);
   min-height: 0;
+  overflow: hidden;
 }
 
 .choice-dock {
   min-height: 0;
-  padding: 8px;
+  padding: clamp(5px, 0.7vw, 8px);
+  overflow: hidden;
 }
 
 .choice-grid {
   height: 100%;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: clamp(5px, 0.7vw, 8px);
+  min-width: 0;
+  min-height: 0;
 }
 
 .choice-card {
   position: relative;
   display: grid;
-  grid-template-rows: auto auto 1fr;
-  gap: 8px;
+  grid-template-rows: auto auto auto 1fr;
+  gap: clamp(5px, 0.75vh, 8px);
   min-width: 0;
   min-height: 0;
-  padding: 15px 14px 12px;
+  padding: clamp(9px, 1.3vh, 15px) clamp(8px, 0.95vw, 14px) clamp(8px, 1vh, 12px);
   border: 1px solid rgba(196, 154, 84, 0.3);
   color: #d8bf83;
   text-align: left;
@@ -660,6 +746,7 @@ p {
     repeating-linear-gradient(90deg, transparent 0 7px, rgba(255,255,255,0.02) 7px 8px);
   cursor: pointer;
   box-shadow: inset 0 0 28px rgba(0,0,0,0.32);
+  overflow: hidden;
 }
 
 .choice-card::before {
@@ -678,19 +765,56 @@ p {
     inset 0 0 26px rgba(0,0,0,0.28);
 }
 
+.choice-card.risky {
+  border-color: rgba(196, 154, 84, 0.46);
+}
+
+.choice-card.risky.selected {
+  border-color: #d09a4f;
+  box-shadow:
+    0 0 13px rgba(208, 154, 79, 0.44),
+    inset 0 0 26px rgba(0,0,0,0.28);
+}
+
 .choice-card h3 {
   color: #ead19a;
   font-family: "KaiTi", "STKaiti", serif;
-  font-size: 22px;
+  font-size: clamp(16px, 1.35vw, 22px);
   line-height: 1.15;
   padding-right: 112px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .choice-card .summary {
   color: #c6ad75;
-  font-size: 14px;
-  line-height: 1.5;
-  min-height: 42px;
+  font-size: clamp(11px, 0.95vw, 14px);
+  line-height: 1.35;
+  min-height: 0;
+}
+
+.viability {
+  width: fit-content;
+  max-width: calc(100% - 116px);
+  padding: 4px 8px;
+  border: 1px solid rgba(196, 154, 84, 0.24);
+  color: #dbc793;
+  background: rgba(0, 0, 0, 0.18);
+  font-size: clamp(10px, 0.82vw, 12px);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.viability.ready {
+  border-color: rgba(79, 129, 114, 0.48);
+  color: #b9d8c9;
+}
+
+.viability.warn {
+  border-color: rgba(208, 154, 79, 0.58);
+  color: #e7c47e;
 }
 
 .choice-card dl {
@@ -698,29 +822,30 @@ p {
   grid-template-columns: repeat(2, 1fr);
   gap: 0;
   margin: 0;
-  overflow: hidden;
+  min-height: 0;
+  overflow: auto;
   border-top: 1px solid rgba(196, 154, 84, 0.22);
   border-left: 1px solid rgba(196, 154, 84, 0.18);
 }
 
 .choice-card dl div {
   min-width: 0;
-  padding: 8px;
+  padding: clamp(4px, 0.65vw, 8px);
   border-right: 1px solid rgba(196, 154, 84, 0.18);
   border-bottom: 1px solid rgba(196, 154, 84, 0.18);
 }
 
 .choice-card dt {
   color: #c99a50;
-  font-size: 13px;
+  font-size: clamp(10px, 0.84vw, 13px);
   margin-bottom: 5px;
 }
 
 .choice-card dd {
   margin: 0;
   color: #d7c49a;
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: clamp(10px, 0.82vw, 12px);
+  line-height: 1.3;
 }
 
 .choice-card .commit {
@@ -728,7 +853,7 @@ p {
   top: 12px;
   right: 12px;
   justify-self: auto;
-  padding: 7px 14px;
+  padding: clamp(4px, 0.75vh, 7px) clamp(7px, 0.9vw, 14px);
   color: #f1d49a;
   border: 1px solid rgba(208, 100, 79, 0.55);
   background: rgba(159, 66, 53, 0.48);
@@ -739,20 +864,22 @@ p {
   top: 50px;
   right: 15px;
   color: #d8bf83;
-  font-size: 12px;
+  font-size: clamp(9px, 0.78vw, 12px);
 }
 
 .command-panel {
-  padding: 18px 14px;
+  padding: clamp(10px, 1.5vh, 18px) clamp(8px, 1vw, 14px);
   display: grid;
   grid-template-rows: auto auto 1fr;
-  gap: 12px;
+  gap: clamp(8px, 1.1vh, 12px);
+  min-width: 0;
+  overflow: hidden;
 }
 
 .time-box {
   display: grid;
   place-items: center;
-  min-height: 86px;
+  min-height: clamp(64px, 10vh, 86px);
   border: 1px solid rgba(196, 154, 84, 0.3);
   background: rgba(0, 0, 0, 0.16);
 }
@@ -764,7 +891,7 @@ p {
 
 .time-box strong {
   color: #ead19a;
-  font-size: 22px;
+  font-size: clamp(17px, 1.55vw, 22px);
 }
 
 .time-box small {
@@ -773,13 +900,13 @@ p {
 }
 
 .advance-btn {
-  min-height: 56px;
+  min-height: clamp(42px, 7vh, 56px);
   border: 1px solid rgba(208, 100, 79, 0.66);
   color: #f1d49a;
   background:
     linear-gradient(180deg, rgba(159, 66, 53, 0.9), rgba(91, 39, 32, 0.92));
   cursor: pointer;
-  font-size: 20px;
+  font-size: clamp(15px, 1.35vw, 20px);
   font-family: "KaiTi", "STKaiti", serif;
 }
 
@@ -796,7 +923,7 @@ p {
 }
 
 .utility-grid button {
-  min-height: 40px;
+  min-height: clamp(32px, 5.3vh, 40px);
   border: 1px solid rgba(196, 154, 84, 0.3);
   color: #d8bf83;
   background: rgba(0, 0, 0, 0.16);
@@ -804,41 +931,217 @@ p {
 }
 
 @media (max-width: 1100px) {
-  .game-shell {
-    grid-template-rows: auto auto auto;
-  }
-
-  .topbar,
-  .main-grid,
-  .bottom-grid,
-  .choice-grid,
-  .persona-list {
-    grid-template-columns: 1fr;
-  }
-
   .topbar {
-    gap: 4px;
+    grid-template-columns: minmax(210px, 25%) minmax(210px, 25%) minmax(280px, 40%) minmax(78px, 10%);
   }
 
-  .brand,
-  .chapter-meta,
-  .resource-strip,
-  .top-actions {
-    border-right: 0;
-    border-bottom: 1px solid rgba(196, 154, 84, 0.18);
+  .brand {
+    gap: 6px;
+    padding: 6px 8px;
   }
 
-  .main-grid {
-    min-height: auto;
+  .brand h1 {
+    font-size: 24px;
   }
 
-  .map-panel,
-  .briefing-panel,
-  .relations-panel {
-    min-height: 480px;
+  .hud-chip {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .chapter-meta {
+    gap: 8px;
+  }
+
+  .chapter-meta span,
+  .chapter-meta strong {
+    font-size: 17px;
+  }
+
+  .resource-strip div {
+    padding: 6px 8px 5px;
+  }
+
+  .resource-strip strong {
+    font-size: 16px;
+  }
+
+  .panel-heading {
+    height: 42px;
+    padding: 0 12px;
+  }
+
+  .panel-heading h2 {
+    font-size: 18px;
+  }
+
+  .dispatch {
+    padding: 12px 14px 8px;
+  }
+
+  #briefing-text {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .brief-group h3 {
+    font-size: 15px;
+  }
+
+  .brief-group li,
+  #result-text,
+  .result-box {
+    font-size: 12px;
+  }
+
+  .result-box {
+    margin: 0 10px 10px;
+    padding: 8px 9px;
+  }
+
+  .persona,
+  .meters {
+    margin-left: 9px;
+    margin-right: 9px;
+  }
+
+  .persona.self {
+    min-height: 104px;
+    padding: 10px;
+  }
+
+  .persona.self .portrait {
+    width: 76px;
+    height: 76px;
+    font-size: 25px;
+  }
+
+  .persona.self strong {
+    font-size: 18px;
+  }
+
+  .persona.self span {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .persona-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+    margin: 9px 9px 0;
+  }
+
+  .portrait {
+    width: 48px;
+    height: 52px;
+    font-size: 20px;
+  }
+
+  .meters {
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .meter label {
+    grid-template-columns: 76px 1fr 28px;
+    font-size: 12px;
+  }
+
+  .bottom-grid {
+    grid-template-columns: minmax(0, 1fr) 230px;
   }
 
   .choice-dock {
-    min-height: 760px;
+    padding: 6px;
+  }
+
+  .choice-grid {
+    gap: 6px;
+  }
+
+  .choice-card {
+    gap: 6px;
+    padding: 11px 10px 9px;
+  }
+
+  .choice-card h3 {
+    padding-right: 76px;
+    font-size: 17px;
+  }
+
+  .choice-card .summary {
+    min-height: 30px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .viability {
+    max-width: calc(100% - 80px);
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+
+  .choice-card dl div {
+    padding: 5px;
+  }
+
+  .choice-card dt,
+  .choice-card dd {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .choice-card .commit {
+    top: 9px;
+    right: 9px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  .selection-help {
+    top: 39px;
+    right: 10px;
+    font-size: 10px;
+  }
+
+  .command-panel {
+    padding: 12px 10px;
+    gap: 9px;
+  }
+
+  .time-box {
+    min-height: 72px;
+  }
+
+  .time-box strong {
+    font-size: 18px;
+  }
+
+  .advance-btn {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .review-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-height: 720px) {
+  .briefing-groups {
+    gap: 5px;
+  }
+
+  .brief-group:nth-of-type(4) {
+    display: none;
+  }
+
+  .choice-card {
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+  }
+
+  .choice-card dd {
+    line-height: 1.22;
   }
 }
