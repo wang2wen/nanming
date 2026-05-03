@@ -4,22 +4,31 @@ from copy import deepcopy
 from typing import Any
 
 from nanming.engine.models import DecisionRecord, WorldState
+from nanming.rules.feasibility import FeasibilityChecker, FeasibilityResult
+from nanming.rules.resource_calculator import ResourceCalculator
 
 
 class Adjudicator:
+    def __init__(self) -> None:
+        self.resources = ResourceCalculator()
+        self.feasibility = FeasibilityChecker(self.resources)
+
     def apply_choice(self, state: WorldState, chapter: dict[str, Any], choice: dict[str, Any]) -> WorldState:
         next_state = deepcopy(state)
-        blocked = self._blocked_reason(next_state, choice)
-        if blocked:
-            return self._apply_blocked(next_state, chapter, choice, blocked)
+        feasibility = self.feasibility.check_choice(next_state, choice)
+        if not feasibility.ok:
+            return self._apply_blocked(next_state, chapter, choice, feasibility)
 
         deltas = choice.get("effects", {})
-        self._apply_deltas(next_state.resources, deltas.get("resources", {}))
+        resource_result = self.resources.apply(next_state.resources, deltas.get("resources", {}))
         next_state.divergence_score += int(deltas.get("divergence", 0))
+        flags_added = []
         for flag in deltas.get("flags", []):
             if flag not in next_state.flags:
                 next_state.flags.append(flag)
+                flags_added.append(flag)
 
+        duration_months = self._choice_duration(choice)
         next_state.decisions.append(
             DecisionRecord(
                 chapter_id=chapter["id"],
@@ -27,6 +36,14 @@ class Adjudicator:
                 title=choice["title"],
                 outcome=choice.get("outcome", "局势继续推进"),
                 deltas=deltas,
+                duration_months=duration_months,
+                rule_trace={
+                    "blocked": False,
+                    "resource_changes": resource_result.__dict__,
+                    "flags_added": flags_added,
+                    "divergence_delta": int(deltas.get("divergence", 0)),
+                    "time_limit_months": chapter.get("time_limit_months"),
+                },
             )
         )
         next_state.chapter_index += 1
@@ -56,51 +73,31 @@ class Adjudicator:
             return endings["tier_2"]
         return endings["tier_1"]
 
-    def _blocked_reason(self, state: WorldState, choice: dict[str, Any]) -> str | None:
-        requires = choice.get("requires", {})
-        for path, minimum in requires.get("min", {}).items():
-            value = self._get_path(state.resources, path)
-            if value < minimum:
-                return f"{path} 低于最低需求 {minimum}"
-        for flag in requires.get("flags", []):
-            if flag not in state.flags:
-                return f"缺少前置条件：{flag}"
-        return None
-
     def _apply_blocked(
-        self, state: WorldState, chapter: dict[str, Any], choice: dict[str, Any], reason: str
+        self, state: WorldState, chapter: dict[str, Any], choice: dict[str, Any], feasibility: FeasibilityResult
     ) -> WorldState:
         penalty = choice.get("blocked_penalty", {"resources": {"political.li_dingguo_trust": -2}})
-        self._apply_deltas(state.resources, penalty.get("resources", {}))
+        resource_result = self.resources.apply(state.resources, penalty.get("resources", {}))
+        duration_months = self._choice_duration(choice)
         state.decisions.append(
             DecisionRecord(
                 chapter_id=chapter["id"],
                 choice_id=choice["id"],
                 title=choice["title"],
-                outcome=f"方案被搁置：{reason}",
+                outcome=f"方案被搁置：{feasibility.reason}",
                 deltas=penalty,
+                duration_months=duration_months,
+                rule_trace={
+                    "blocked": True,
+                    "blocked_reason": feasibility.reason,
+                    "failed_requirement": feasibility.failed_requirement,
+                    "resource_changes": resource_result.__dict__,
+                    "time_limit_months": chapter.get("time_limit_months"),
+                },
             )
         )
         state.chapter_index += 1
         return state
 
-    def _apply_deltas(self, resources: dict[str, Any], deltas: dict[str, int]) -> None:
-        for path, delta in deltas.items():
-            parts = path.split(".")
-            target = resources
-            for part in parts[:-1]:
-                target = target[part]
-            key = parts[-1]
-            target[key] = self._clamp(path, target[key] + delta)
-
-    def _get_path(self, resources: dict[str, Any], path: str) -> int:
-        target: Any = resources
-        for part in path.split("."):
-            target = target[part]
-        return int(target)
-
-    def _clamp(self, path: str, value: int) -> int:
-        value = max(0, value)
-        if path.startswith("political.") or path == "military.morale":
-            return min(100, value)
-        return value
+    def _choice_duration(self, choice: dict[str, Any]) -> int:
+        return int(choice.get("duration_months", 0))

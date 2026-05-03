@@ -38,5 +38,13 @@
     "stance": "enemy",
     "territory": ["huguang", "guangdong", "jiangnan"],
     "objectives": ["消灭永历政权", "分化南明内部", "恢复南方控制"]
+  },
+  {
+    "id": "local_forces",
+    "name": "地方势力与土司",
+    "leader": "",
+    "stance": "conditional",
+    "territory": ["sichuan_east", "burma_route"],
+    "objectives": ["保存本地实力", "观望强弱变化", "在夹缝中争取自治"]
   }
 ]

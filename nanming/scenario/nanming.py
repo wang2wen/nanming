@@ -21,7 +21,11 @@ class NanmingScenario(Scenario):
         for key, filename in {
             "characters": "characters.json",
             "factions": "factions.json",
-            "events": "events.json"
+            "events": "events.json",
+            "regions": "regions.json",
+            "missions": "missions.json",
+            "constraints": "constraints.json",
+            "narrative_templates": "narrative_templates.json",
         }.items():
             path = data_dir / filename
             if path.exists():

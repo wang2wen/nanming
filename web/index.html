@@ -4,14 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>南明残局</title>
-    <link rel="stylesheet" href="./styles.css?v=20260503-layout-polish" />
+    <link rel="stylesheet" href="./styles.css?v=20260503-revert-overview" />
   </head>
   <body>
     <main class="game-shell">
       <header class="topbar">
         <div class="brand">
           <div class="seal">明</div>
-          <button class="hud-chip" type="button">势力总览</button>
+          <button class="hud-chip" id="faction-toggle" type="button">势力总览</button>
           <div>
             <h1>南明残局</h1>
             <p>参军幕府 · 历史推演</p>
@@ -28,9 +28,9 @@
           <div><span>士气</span><strong id="res-morale">72</strong></div>
         </div>
         <nav class="top-actions" aria-label="系统功能">
-          <button type="button">舆图</button>
-          <button type="button">设定</button>
-          <button type="button">?</button>
+          <button id="map-toggle" type="button">舆图</button>
+          <button id="record-toggle" type="button">军报</button>
+          <button id="rules-toggle" type="button">史实</button>
         </nav>
       </header>
 
@@ -102,6 +102,7 @@
                 <path d="M484 468 C522 486 560 490 594 471" />
               </g>
             </svg>
+            <div class="map-status" id="map-status" aria-live="polite"></div>
           </div>
         </aside>
 
@@ -178,6 +179,23 @@
         </aside>
       </section>
     </main>
-    <script src="./app.js?v=20260503-precheck-ui"></script>
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+    <aside class="intel-drawer" id="intel-drawer" hidden aria-label="幕府案卷">
+      <header class="drawer-header">
+        <div>
+          <span>幕府案卷</span>
+          <strong id="drawer-title">势力总览</strong>
+        </div>
+        <button id="drawer-close" type="button" aria-label="关闭">×</button>
+      </header>
+      <nav class="drawer-tabs" aria-label="案卷分类">
+        <button class="active" data-tab="factions" type="button">势力</button>
+        <button data-tab="events" type="button">事件</button>
+        <button data-tab="records" type="button">军报</button>
+        <button data-tab="constraints" type="button">史实</button>
+      </nav>
+      <section class="drawer-content" id="drawer-content"></section>
+    </aside>
+    <script src="./app.js?v=20260503-revert-overview"></script>
   </body>
 </html>

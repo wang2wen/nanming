@@ -33,6 +33,8 @@ class GameEngineTests(unittest.TestCase):
 
         self.assertTrue(state.decisions[-1].outcome.startswith("方案被搁置"))
         self.assertEqual(state.chapter_index, 2)
+        self.assertTrue(state.decisions[-1].rule_trace["blocked"])
+        self.assertEqual(state.decisions[-1].rule_trace["failed_requirement"]["path"], "logistics.grain_tons")
 
     def test_first_chapter_briefing_includes_deepened_decision_context(self) -> None:
         briefing = self.engine.get_briefing(self.engine.new_state())
@@ -44,6 +46,29 @@ class GameEngineTests(unittest.TestCase):
         self.assertIn("代价：粮草 -450", briefing)
         self.assertIn("风险：孙可望会认为", briefing)
         self.assertIn("预期后果：提高李定国信任", briefing)
+
+    def test_choice_records_chapter_review_and_memory_line(self) -> None:
+        state = self.engine.new_state()
+        state, result = self.engine.submit_choice(state, 1)
+
+        self.assertIn("【章节复盘】", result)
+        self.assertEqual(state.elapsed_months, 2)
+        self.assertEqual(len(state.chapter_reviews), 1)
+        self.assertEqual(len(state.memory_line), 1)
+        self.assertEqual(state.chapter_reviews[0].choice_id, "prepare_logistics")
+        self.assertIn("logistics_prepared", state.memory_line[0].tags)
+        self.assertIn("第一章：出滇序章", self.engine.campaign_recap(state))
+        self.assertIn("【记忆线】", self.engine.memory_line(state))
+
+    def test_choice_records_structured_rule_trace(self) -> None:
+        state = self.engine.new_state()
+        state, _ = self.engine.submit_choice(state, 1)
+        record = state.decisions[-1]
+
+        self.assertEqual(record.duration_months, 2)
+        self.assertFalse(record.rule_trace["blocked"])
+        self.assertEqual(record.rule_trace["flags_added"], ["logistics_prepared"])
+        self.assertEqual(record.rule_trace["resource_changes"]["applied"]["logistics.grain_tons"], -450)
 
 
 if __name__ == "__main__":

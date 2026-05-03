@@ -1,5 +1,8 @@
 const state = {
   scenario: null,
+  characters: [],
+  factions: [],
+  events: [],
   chapterIndex: 0,
   resources: null,
   flags: [],
@@ -8,6 +11,7 @@ const state = {
   finished: false,
   selectedChoiceIndex: 0,
   lastReport: null,
+  activeDrawerTab: "factions",
 };
 
 const RESOURCE_LABELS = {
@@ -41,12 +45,23 @@ const ids = {
   choices: document.getElementById("choice-grid"),
   resultBox: document.getElementById("result-box"),
   resultText: document.getElementById("result-text"),
+  mapStatus: document.getElementById("map-status"),
   currentTime: document.getElementById("current-time"),
   durationHint: document.getElementById("duration-hint"),
   advance: document.getElementById("advance-btn"),
   save: document.getElementById("save-btn"),
   load: document.getElementById("load-btn"),
   restart: document.getElementById("restart-btn"),
+  factionToggle: document.getElementById("faction-toggle"),
+  mapToggle: document.getElementById("map-toggle"),
+  recordToggle: document.getElementById("record-toggle"),
+  rulesToggle: document.getElementById("rules-toggle"),
+  drawer: document.getElementById("intel-drawer"),
+  drawerBackdrop: document.getElementById("drawer-backdrop"),
+  drawerClose: document.getElementById("drawer-close"),
+  drawerTitle: document.getElementById("drawer-title"),
+  drawerContent: document.getElementById("drawer-content"),
+  drawerTabs: [...document.querySelectorAll(".drawer-tabs button")],
   meters: {
     li: document.getElementById("m-li"),
     sun: document.getElementById("m-sun"),
@@ -62,9 +77,25 @@ const ids = {
 };
 
 async function init() {
-  const response = await fetch("../nanming/data/nanming/scenario.json", { cache: "no-store" });
-  state.scenario = await response.json();
+  const [scenario, characters, factions, events] = await Promise.all([
+    loadJson("../nanming/data/nanming/scenario.json"),
+    loadJson("../nanming/data/nanming/characters.json"),
+    loadJson("../nanming/data/nanming/factions.json"),
+    loadJson("../nanming/data/nanming/events.json"),
+  ]);
+  state.scenario = scenario;
+  state.characters = characters;
+  state.factions = factions;
+  state.events = events;
   resetGame();
+}
+
+async function loadJson(path) {
+  const response = await fetch(path, { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error(`${path} ${response.status}`);
+  }
+  return response.json();
 }
 
 function resetGame() {
@@ -84,6 +115,7 @@ function render() {
   const chapter = currentChapter();
   renderResources();
   renderRelations();
+  renderMapStatus(chapter);
 
   if (!chapter) {
     renderEnding();
@@ -109,9 +141,11 @@ function render() {
   });
   renderCommandState();
   renderReport();
+  refreshDrawer();
 }
 
 function currentChapter() {
+  if (!state.scenario) return null;
   return state.scenario.chapters[state.chapterIndex] || null;
 }
 
@@ -129,6 +163,20 @@ function renderRelations() {
   setMeter("sun", pol.sun_kewang_hostility);
   setMeter("court", pol.court_trust);
   setMeter("zheng", pol.zheng_chenggong_cooperation);
+}
+
+function renderMapStatus(chapter) {
+  if (!ids.mapStatus) return;
+  if (!chapter) {
+    ids.mapStatus.innerHTML = "<b>战局终了</b><span>所有章节已完成，案卷记录保留本局选择。</span>";
+    return;
+  }
+  const choice = chapter.choices[state.selectedChoiceIndex] || chapter.choices[0];
+  const pressure = chapter.pressures?.[0] || chapter.briefing;
+  ids.mapStatus.innerHTML = `
+    <div><b>${escapeHtml(chapter.current_time || chapter.date)}</b><span>${escapeHtml(chapter.title)}</span></div>
+    <div><b>${escapeHtml(choice.title)}</b><span>${escapeHtml(pressure)}</span></div>
+  `;
 }
 
 function setMeter(key, value) {
@@ -218,6 +266,7 @@ function submitChoice(choice) {
     const record = {
       chapter_id: chapter.id,
       choice_id: choice.id,
+      title: choice.title,
       outcome: `方案被搁置：${blocked}`,
     };
     state.decisions.push(record);
@@ -232,6 +281,7 @@ function submitChoice(choice) {
     const record = {
       chapter_id: chapter.id,
       choice_id: choice.id,
+      title: choice.title,
       outcome: choice.outcome,
     };
     state.decisions.push(record);
@@ -398,6 +448,7 @@ function renderEnding() {
   ids.choices.innerHTML = "";
   renderCommandState();
   renderReport();
+  refreshDrawer();
 }
 
 function saveGame() {
@@ -412,6 +463,7 @@ function saveGame() {
       finished: state.finished,
       selectedChoiceIndex: state.selectedChoiceIndex,
       lastReport: state.lastReport,
+      savedAt: new Date().toISOString(),
     })
   );
   ids.resultBox.hidden = false;
@@ -435,6 +487,129 @@ function loadGame() {
   state.selectedChoiceIndex = save.selectedChoiceIndex || 0;
   state.lastReport = save.lastReport || null;
   render();
+}
+
+function openDrawer(tab) {
+  state.activeDrawerTab = tab;
+  ids.drawer.hidden = false;
+  ids.drawerBackdrop.hidden = false;
+  renderDrawer();
+}
+
+function closeDrawer() {
+  ids.drawer.hidden = true;
+  ids.drawerBackdrop.hidden = true;
+}
+
+function refreshDrawer() {
+  if (!ids.drawer.hidden) renderDrawer();
+}
+
+function renderDrawer() {
+  ids.drawerTabs.forEach((button) => {
+    button.classList.toggle("active", button.dataset.tab === state.activeDrawerTab);
+  });
+  const titles = {
+    factions: "势力总览",
+    events: "事件案卷",
+    records: "军报复盘",
+    constraints: "史实约束",
+  };
+  ids.drawerTitle.textContent = titles[state.activeDrawerTab];
+  if (state.activeDrawerTab === "factions") {
+    ids.drawerContent.innerHTML = factionCards();
+  } else if (state.activeDrawerTab === "events") {
+    ids.drawerContent.innerHTML = eventCards();
+  } else if (state.activeDrawerTab === "records") {
+    ids.drawerContent.innerHTML = recordCards();
+  } else {
+    ids.drawerContent.innerHTML = constraintCards();
+  }
+}
+
+function factionCards() {
+  const charactersById = Object.fromEntries(state.characters.map((item) => [item.id, item]));
+  return `<div class="drawer-stack">${state.factions
+    .map((faction) => {
+      const leader = charactersById[faction.leader];
+      const territory = faction.territory.map((item) => territoryLabel(item)).join("、");
+      return `
+        <article class="drawer-card">
+          <header>
+            <div>
+              <h3>${escapeHtml(faction.name)}</h3>
+              <small>${escapeHtml(stanceLabel(faction.stance))}</small>
+            </div>
+            <span class="flag-pill">${escapeHtml(leader?.name || faction.leader)}</span>
+          </header>
+          <p>${escapeHtml(territory)}</p>
+          <ul>${faction.objectives.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+        </article>
+      `;
+    })
+    .join("")}</div>`;
+}
+
+function eventCards() {
+  const charactersById = Object.fromEntries(state.characters.map((item) => [item.id, item]));
+  const currentId = currentChapter()?.id;
+  return `<div class="drawer-stack">${state.events
+    .map((event) => {
+      const names = event.participants.map((id) => charactersById[id]?.name || id).join("、");
+      const live = event.chapter_id === currentId ? "当前章" : `第 ${event.chapter_id} 章`;
+      return `
+        <article class="drawer-card">
+          <header>
+            <div>
+              <h3>${escapeHtml(event.name)}</h3>
+              <small>${escapeHtml(event.date)} / ${escapeHtml(typeLabel(event.type))}</small>
+            </div>
+            <span class="flag-pill">${escapeHtml(live)}</span>
+          </header>
+          <p>${escapeHtml(event.historical_outcome)}</p>
+          <ul>
+            <li>参与：${escapeHtml(names)}</li>
+            <li>偏离成本：${escapeHtml(event.divergence_cost)}</li>
+          </ul>
+        </article>
+      `;
+    })
+    .join("")}</div>`;
+}
+
+function recordCards() {
+  if (!state.decisions.length) {
+    return `<p class="record-empty">案上尚无已定军报。</p>`;
+  }
+  return `<div class="drawer-stack">${state.decisions
+    .map((record, index) => {
+      const chapter = state.scenario.chapters.find((item) => item.id === record.chapter_id);
+      return `
+        <article class="drawer-card">
+          <header>
+            <div>
+              <h3>${index + 1}. ${escapeHtml(record.title || record.choice_id)}</h3>
+              <small>${escapeHtml(chapter?.title || `第 ${record.chapter_id} 章`)}</small>
+            </div>
+            <span class="flag-pill">${escapeHtml(chapter?.current_time || "")}</span>
+          </header>
+          <p>${escapeHtml(record.outcome)}</p>
+        </article>
+      `;
+    })
+    .join("")}</div>`;
+}
+
+function constraintCards() {
+  const checks = [
+    ["规则先判", "资源、前置条件、flags 与结局阈值由确定性规则处理。"],
+    ["史实骨架", "事件、人物、地点与时间线以数据卡为前端展示来源。"],
+    ["失败留痕", "被搁置的方案仍推进章节，并写入军报与资源惩罚。"],
+    ["存档边界", "当前 Web 线使用浏览器本地存档，不改写 CLI 存档文件。"],
+  ];
+  return `<div class="constraint-grid">${checks
+    .map(([title, text]) => `<article><b>${escapeHtml(title)}</b><span>${escapeHtml(text)}</span></article>`)
+    .join("")}</div>`;
 }
 
 function evaluateEnding() {
@@ -477,10 +652,73 @@ function formatDelta(value) {
   return value > 0 ? `+${value}` : `${value}`;
 }
 
+function stanceLabel(value) {
+  const labels = {
+    loyal_to_ming: "抗清主力",
+    tense_ally: "紧张同盟",
+    legitimacy_center: "正统中心",
+    distant_ally: "远方盟友",
+    enemy: "主要敌对",
+  };
+  return labels[value] || value;
+}
+
+function territoryLabel(value) {
+  const labels = {
+    yunnan: "云南",
+    guizhou: "贵州",
+    guangxi_west: "广西西部",
+    anlong: "安龙",
+    fujian_coast: "福建沿海",
+    sea_routes: "海路",
+    huguang: "湖广",
+    guangdong: "广东",
+    jiangnan: "江南",
+  };
+  return labels[value] || value;
+}
+
+function typeLabel(value) {
+  const labels = {
+    campaign: "战役行动",
+    battle: "会战",
+    strategic_window: "战略窗口",
+    political_crisis: "政治危机",
+  };
+  return labels[value] || value;
+}
+
 ids.advance.addEventListener("click", submitSelectedChoice);
 ids.save.addEventListener("click", saveGame);
 ids.load.addEventListener("click", loadGame);
 ids.restart.addEventListener("click", resetGame);
+ids.factionToggle.addEventListener("click", () => openDrawer("factions"));
+ids.mapToggle.addEventListener("click", () => openDrawer("events"));
+ids.recordToggle.addEventListener("click", () => openDrawer("records"));
+ids.rulesToggle.addEventListener("click", () => openDrawer("constraints"));
+ids.drawerClose.addEventListener("click", closeDrawer);
+ids.drawerBackdrop.addEventListener("click", closeDrawer);
+ids.drawerTabs.forEach((button) => {
+  button.addEventListener("click", () => openDrawer(button.dataset.tab));
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeDrawer();
+    return;
+  }
+  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+  const chapter = currentChapter();
+  if (chapter && /^[1-3]$/.test(event.key)) {
+    const index = Number(event.key) - 1;
+    if (index < chapter.choices.length) selectChoice(index);
+  } else if (event.key === "Enter") {
+    submitSelectedChoice();
+  } else if (event.key.toLowerCase() === "f") {
+    openDrawer("factions");
+  } else if (event.key.toLowerCase() === "j") {
+    openDrawer("records");
+  }
+});
 init().catch((error) => {
   ids.briefing.textContent = `界面加载失败：${error.message}`;
 });

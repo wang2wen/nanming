@@ -178,5 +178,125 @@
       "can_be_changed": false,
       "change_difficulty": "fixed"
     }
+  },
+  {
+    "id": "shang_kexi",
+    "name": "尚可喜",
+    "title": "平南王",
+    "faction": "qing",
+    "role": "enemy_prince",
+    "traits": ["降清藩王", "经营广东", "熟悉明军旧制"],
+    "stats": {
+      "military": 74,
+      "politics": 70,
+      "charisma": 62,
+      "loyalty_to_ming": 0
+    },
+    "historical_fate": {
+      "death_year": 1676,
+      "summary": "清初三藩之一，晚年卷入三藩格局",
+      "can_be_changed": false,
+      "change_difficulty": "fixed"
+    }
+  },
+  {
+    "id": "wu_sangui",
+    "name": "吴三桂",
+    "title": "平西王",
+    "faction": "qing",
+    "role": "frontier_warlord",
+    "traits": ["降清藩王", "控制西南门户", "现实主义"],
+    "stats": {
+      "military": 86,
+      "politics": 82,
+      "charisma": 76,
+      "loyalty_to_ming": 0
+    },
+    "historical_fate": {
+      "death_year": 1678,
+      "summary": "后发动三藩之乱，病死于衡州",
+      "can_be_changed": false,
+      "change_difficulty": "fixed"
+    }
+  },
+  {
+    "id": "ma_jixiang",
+    "name": "马吉翔",
+    "title": "司礼监太监",
+    "faction": "yongli_court",
+    "role": "court_operator",
+    "traits": ["近侍", "弄权", "求生"],
+    "stats": {
+      "military": 18,
+      "politics": 72,
+      "charisma": 45,
+      "loyalty_to_ming": 38
+    },
+    "historical_fate": {
+      "death_year": 1661,
+      "summary": "永历流亡缅甸期间被杀",
+      "can_be_changed": true,
+      "change_difficulty": "medium"
+    }
+  },
+  {
+    "id": "mu_tianbo",
+    "name": "沐天波",
+    "title": "黔国公",
+    "faction": "yongli_court",
+    "role": "noble_guardian",
+    "traits": ["世镇云南", "护驾", "保守"],
+    "stats": {
+      "military": 60,
+      "politics": 64,
+      "charisma": 68,
+      "loyalty_to_ming": 88
+    },
+    "historical_fate": {
+      "death_year": 1661,
+      "summary": "随永历入缅，后在缅甸遇害",
+      "can_be_changed": true,
+      "change_difficulty": "hard"
+    }
+  },
+  {
+    "id": "li_laiheng",
+    "name": "李来亨",
+    "title": "夔东抗清将领",
+    "faction": "local_forces",
+    "role": "resistance_leader",
+    "traits": ["山地抗清", "长期牵制", "独立性强"],
+    "stats": {
+      "military": 76,
+      "politics": 55,
+      "charisma": 72,
+      "loyalty_to_ming": 70
+    },
+    "historical_fate": {
+      "death_year": 1664,
+      "summary": "夔东抗清力量失败后死难",
+      "can_be_changed": true,
+      "change_difficulty": "hard"
+    }
+  },
+  {
+    "id": "hao_yaoqi",
+    "name": "郝摇旗",
+    "title": "夔东抗清将领",
+    "faction": "local_forces",
+    "role": "resistance_commander",
+    "traits": ["旧部余脉", "山寨作战", "机动牵制"],
+    "stats": {
+      "military": 72,
+      "politics": 48,
+      "charisma": 66,
+      "loyalty_to_ming": 64
+    },
+    "historical_fate": {
+      "death_year": 1664,
+      "summary": "夔东抗清体系覆灭前后死难，细节记载有差异",
+      "can_be_changed": true,
+      "change_difficulty": "hard"
+    }
   }
 ]

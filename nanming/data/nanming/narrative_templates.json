@@ -1,0 +1,82 @@
+[
+  {
+    "id": "template_chapter_brief_military",
+    "stage": "chapter_briefing",
+    "tone": "military_report",
+    "applies_to": ["chapter:1", "chapter:2", "chapter:3"],
+    "template": "军报至案：{current_time}，{front}一线粮道、兵力、士气皆有缺口。请先陈明目标，再列三策，不得把胜负交给空泛豪语。",
+    "variables": ["current_time", "front"]
+  },
+  {
+    "id": "template_chapter_brief_political",
+    "stage": "chapter_briefing",
+    "tone": "court_memorial",
+    "applies_to": ["chapter:4", "chapter:5"],
+    "template": "臣谨按：外战虽有声势，内廷与诸将之疑未解。此章须让玩家同时看见战机、粮饷与人心三条账。",
+    "variables": []
+  },
+  {
+    "id": "template_choice_cost",
+    "stage": "choice_preview",
+    "tone": "strategy_table",
+    "applies_to": ["global"],
+    "template": "此策可行处在于{benefit}；最重代价在于{cost}。若前章未备足{dependency}，后果应在本章显形。",
+    "variables": ["benefit", "cost", "dependency"]
+  },
+  {
+    "id": "template_blocked_logistics",
+    "stage": "blocked_choice",
+    "tone": "grim_report",
+    "applies_to": ["constraint:constraint_logistics_gravity"],
+    "template": "粮队未至，军令只能落在纸上。诸营先耗去{penalty}，而真正失去的是下一次从容选择的余地。",
+    "variables": ["penalty"]
+  },
+  {
+    "id": "template_battle_result",
+    "stage": "decision_result",
+    "tone": "battlefield",
+    "applies_to": ["event:battle_guilin_1652", "event:battle_hengzhou_1652"],
+    "template": "捷报可以写得响亮，但账册更冷：伤亡、粮草、士气与敌军反应都必须同步落账。",
+    "variables": []
+  },
+  {
+    "id": "template_sun_pressure",
+    "stage": "decision_result",
+    "tone": "political_understatement",
+    "applies_to": ["character:sun_kewang", "constraint:constraint_sun_control"],
+    "template": "孙可望没有立刻发作，这并不等于裂痕消失。敌意若下降，必须说明付出了名义、银两、时间或李定国信任。",
+    "variables": []
+  },
+  {
+    "id": "template_zheng_contact",
+    "stage": "decision_result",
+    "tone": "diplomatic_dispatch",
+    "applies_to": ["character:zheng_chenggong", "mission:mission_li_zheng_channel"],
+    "template": "海路回信迟缓而含糊：郑氏愿互通声气，却仍以东南局势为先。协作上升，不等于听命西进。",
+    "variables": []
+  },
+  {
+    "id": "template_chapter_recap",
+    "stage": "chapter_recap",
+    "tone": "historical_comparison",
+    "applies_to": ["global"],
+    "template": "本章史实为：{historical_actual}。你的路线改变了{changed_axis}，但仍受{constraint}约束。",
+    "variables": ["historical_actual", "changed_axis", "constraint"]
+  },
+  {
+    "id": "template_tier_two",
+    "stage": "ending",
+    "tone": "restrained",
+    "applies_to": ["global"],
+    "template": "这不是中兴，只是败局被拉长。对永历残局而言，能把一年变成数年，已经足以改变许多人的生死。",
+    "variables": []
+  },
+  {
+    "id": "template_tier_three",
+    "stage": "ending",
+    "tone": "alternate_history",
+    "applies_to": ["mission:mission_li_zheng_channel", "mission:mission_western_base"],
+    "template": "局部改写必须同时满足三件事：精锐尚存，内耗受控，东西声气相接。缺一项，就只能写成漂亮的战报。",
+    "variables": []
+  }
+]

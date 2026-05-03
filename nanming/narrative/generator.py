@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from nanming.engine.models import DecisionRecord, WorldState
+from nanming.engine.memory import RESOURCE_LABELS
+from nanming.engine.models import ChapterReview, DecisionRecord, MemoryEntry, WorldState
 
 
 class NarrativeGenerator:
@@ -46,6 +47,53 @@ class NarrativeGenerator:
     def decision_result(self, record: DecisionRecord) -> str:
         return f"\n【判定】{record.outcome}\n"
 
+    def chapter_review(self, review: ChapterReview) -> str:
+        lines = [
+            f"\n【章节复盘】{review.chapter_title}",
+            f"时间推进：{review.current_time} -> {review.next_time}（耗时 {review.time_spent_months} 个月）",
+            f"策略选择：{review.choice_title}",
+            f"判定结果：{review.outcome}",
+        ]
+        if review.resource_changes:
+            lines.append("资源变化：" + "；".join(self._format_change(path, delta) for path, delta in review.resource_changes.items()))
+        if review.gained_flags:
+            lines.append("新增条件：" + "，".join(review.gained_flags))
+        if review.historical_actual:
+            lines.append(f"历史参照：{review.historical_actual}")
+        if review.historical_note:
+            lines.append(f"复盘判断：{review.historical_note}")
+        lines.append(f"历史偏离：+{review.divergence_delta}")
+        return "\n".join(lines)
+
+    def campaign_recap(self, state: WorldState) -> str:
+        if not state.chapter_reviews:
+            return "\n【章节复盘】尚无已完成章节。"
+        lines = [
+            "\n【章节复盘】",
+            f"已完成章节：{len(state.chapter_reviews)}  累计耗时：{state.elapsed_months} 个月  历史偏离度：{state.divergence_score}",
+        ]
+        for review in state.chapter_reviews:
+            lines.extend([
+                "",
+                f"{review.chapter_id}. {review.chapter_title} / {review.choice_title}",
+                f"   {review.summary}",
+            ])
+            if review.historical_note:
+                lines.append(f"   复盘判断：{review.historical_note}")
+        return "\n".join(lines)
+
+    def memory_line(self, state: WorldState) -> str:
+        if not state.memory_line:
+            return "\n【记忆线】尚无长期记忆。"
+        lines = ["\n【记忆线】"]
+        for entry in state.memory_line:
+            lines.append(self.memory_entry(entry))
+        return "\n".join(lines)
+
+    def memory_entry(self, entry: MemoryEntry) -> str:
+        tags = f"  标签：{', '.join(entry.tags)}" if entry.tags else ""
+        return f"- [{entry.current_time}] {entry.title}（重要度 {entry.importance}）\n  {entry.text}{tags}"
+
     def ending(self, state: WorldState) -> str:
         if not state.ending:
             return "结局尚未判定。"
@@ -63,3 +111,8 @@ class NarrativeGenerator:
         lines.extend(["", f"【{title}】"])
         for item in items:
             lines.append(f"- {item}")
+
+    def _format_change(self, path: str, delta: int) -> str:
+        label = RESOURCE_LABELS.get(path, path)
+        sign = "+" if delta > 0 else ""
+        return f"{label} {sign}{delta}"

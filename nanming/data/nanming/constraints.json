@@ -1,0 +1,102 @@
+[
+  {
+    "id": "constraint_ai_never_resolves",
+    "name": "AI 不得决定结果",
+    "type": "system_boundary",
+    "severity": "hard",
+    "applies_to": ["global"],
+    "rule": "任何叙事文本只能描述规则引擎已经结算的资源、旗标、伤亡、人物状态和结局。",
+    "historical_basis": "本项目的可信度来自规则优先，而不是叙事随意改写胜负。",
+    "confidence": "high"
+  },
+  {
+    "id": "constraint_dead_characters",
+    "name": "人物生死不可无代价改写",
+    "type": "historical_fate",
+    "severity": "hard",
+    "applies_to": ["character:kong_youde", "character:nikan", "character:yongli", "character:li_dingguo"],
+    "rule": "若历史节点后仍让已死人物出场，必须有前置反事实旗标和足够历史偏离度解释。",
+    "historical_basis": "孔有德、尼堪、永历帝等人物的生死是南明时间线的硬节点。",
+    "confidence": "high"
+  },
+  {
+    "id": "constraint_yongli_limited_agency",
+    "name": "永历帝合法性强但执行力弱",
+    "type": "political",
+    "severity": "hard",
+    "applies_to": ["character:yongli", "faction:yongli_court"],
+    "rule": "诏令可以提供合法性和缓冲，但不能直接创造兵力、粮草或强制诸将服从。",
+    "historical_basis": "永历朝廷后期长期依附强军，合法性与实际控制力分离。",
+    "confidence": "high"
+  },
+  {
+    "id": "constraint_sun_control",
+    "name": "孙可望控制后方与朝廷名义",
+    "type": "internal_conflict",
+    "severity": "hard",
+    "applies_to": ["character:sun_kewang", "faction:daxi_sun", "region:guizhou", "region:anlong"],
+    "rule": "绕开孙可望的高声望军事行动会提高其敌意；安抚孙可望会牺牲速度或李定国信任。",
+    "historical_basis": "孙可望与李定国之间的权力竞争是永历残局的核心内耗机制。",
+    "confidence": "high"
+  },
+  {
+    "id": "constraint_logistics_gravity",
+    "name": "西南远征受粮道拖拽",
+    "type": "logistics",
+    "severity": "hard",
+    "applies_to": ["region:yunnan", "region:guizhou", "region:guangxi_west", "mission:mission_secure_grain"],
+    "rule": "跨区域进军必须消耗粮草和时间；连续攻势不得凭空恢复补给。",
+    "historical_basis": "云南、贵州至广西和湖广的山路补给，是南明攻势不可绕开的结构限制。",
+    "confidence": "high"
+  },
+  {
+    "id": "constraint_zheng_independent_strategy",
+    "name": "郑氏不是可直接调用的盟军",
+    "type": "diplomacy",
+    "severity": "hard",
+    "applies_to": ["character:zheng_chenggong", "faction:zheng", "mission:mission_li_zheng_channel"],
+    "rule": "联郑只能提高协作和牵制效果，不能让郑成功无条件听命西南战场。",
+    "historical_basis": "郑成功有自身东南海上战略，和永历西南主线存在名义同盟与实际距离。",
+    "confidence": "high"
+  },
+  {
+    "id": "constraint_qing_recovery",
+    "name": "清军会从震动中恢复",
+    "type": "enemy_response",
+    "severity": "soft",
+    "applies_to": ["faction:qing", "event:battle_guilin_1652", "event:battle_hengzhou_1652"],
+    "rule": "两蹶名王可制造战略窗口，但若没有后续任务承接，清军会通过调兵、分化和后勤优势恢复压力。",
+    "historical_basis": "战术大胜没有自动转化为南明战略统一，清廷仍拥有更强组织和资源恢复能力。",
+    "confidence": "high"
+  },
+  {
+    "id": "constraint_no_free_army",
+    "name": "兵力不可凭空增长",
+    "type": "resource",
+    "severity": "hard",
+    "applies_to": ["global"],
+    "rule": "招兵、整补、收编必须消耗时间、粮饷或政治筹码，并受地区控制约束。",
+    "historical_basis": "南明后期缺的是可持续组织能力，不只是单次战斗勇气。",
+    "confidence": "high"
+  },
+  {
+    "id": "constraint_burma_is_not_escape_win",
+    "name": "滇缅退路不是胜利捷径",
+    "type": "late_game",
+    "severity": "warning",
+    "applies_to": ["region:burma_route", "character:yongli"],
+    "rule": "滇缅方向可作为后期退路或悲剧伏笔，但早期选择不得把进入缅甸包装成战略成功。",
+    "historical_basis": "永历帝入缅最终导致更深的被动处境。",
+    "confidence": "high"
+  },
+  {
+    "id": "constraint_player_limited_role",
+    "name": "玩家是幕僚不是全知统治者",
+    "type": "player_role",
+    "severity": "hard",
+    "applies_to": ["global"],
+    "rule": "玩家只能通过建议、调度和有限执行影响李定国、朝廷、孙可望和郑氏，不能直接替所有人物下命令。",
+    "historical_basis": "核心体验来自有限权力下的说服、取舍和结构压力。",
+    "confidence": "high"
+  }
+]
